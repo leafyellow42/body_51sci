@@ -21,12 +21,20 @@ const homeSkin=new T.MeshStandardMaterial({color:0xd1ac94,roughness:.88,side:T.F
 homeSkin.onBeforeCompile=shader=>{
  shader.vertexShader='varying vec3 vSchoolBody;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSchoolBody=(modelMatrix*vec4(transformed,1.0)).xyz;');
  shader.fragmentShader='varying vec3 vSchoolBody;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- float wx=abs(vSchoolBody.x); float wy=vSchoolBody.y;
- float shoulder=1.235+0.24*max(wx-.17,0.0);
- float collar=1.49+0.06*smoothstep(.035,.08,wx);
- if(wy>1.012 && wy<collar && (wx<.176 || (wx<.252 && wy>shoulder))){
-   diffuseColor.rgb=vec3(.104,.250,.284);
- }`);
+ // One mirrored pattern across the measured profile, without the old
+ // vertical cutoff through each upper arm.
+ float x=abs(vSchoolBody.x), y=vSchoolBody.y, z=vSchoolBody.z;
+ float hem=y-1.012;
+ float cuff=y-(1.230+0.18*(x-.175)+0.08*(z+.04));
+ float side=.164-x;
+ float collar=1.462+0.056*smoothstep(.027,.085,x)
+                   +0.013*(1.0-smoothstep(-.05,.06,z))-y;
+ float shirt=min(min(hem,collar),max(side,cuff));
+ float edge=max(fwidth(shirt),.0008);
+ vec3 fabric=vec3(.104,.250,.284);
+ float seams=min(min(hem,collar),mix(1.0,cuff,smoothstep(.168,.191,x)));
+ fabric*=mix(.82,1.0,smoothstep(.0015,.0060,seams));
+ diffuseColor.rgb=mix(diffuseColor.rgb,fabric,smoothstep(-edge,edge,shirt));`);
 };
 const homeCloth=new T.MeshStandardMaterial({color:0x55747c,roughness:.95,side:T.FrontSide});
 const ghost=new T.MeshBasicMaterial({color:0x86766b,transparent:true,opacity:.17,depthWrite:false,side:T.FrontSide});
