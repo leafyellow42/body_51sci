@@ -1,0 +1,26 @@
+:root{color-scheme:light;--paper:#f9f7f1;--white:#fffdfa;--line:#ddd5ca;--ink:#332d27;--muted:#645c53;--accent:#843e35;--active:#f0e5dd}
+*{box-sizing:border-box}body{margin:0;background:var(--white);color:var(--ink);font-family:Pretendard,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif}
+button{min-height:44px;font:inherit;color:inherit;background:transparent;cursor:pointer;border:0}button:focus-visible,a:focus-visible{outline:3px solid #476c68;outline-offset:2px}
+main{display:grid;grid-template-columns:clamp(132px,15vw,182px) minmax(0,1.6fr) minmax(290px,1fr);grid-template-rows:minmax(0,1fr) auto;height:100dvh;min-height:460px}
+nav{background:var(--white);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;padding:16px 10px;grid-row:1/3}
+nav button{text-align:left;border-radius:5px;padding:8px 13px;white-space:nowrap}
+nav .active,#labels .active{font-weight:750;background:var(--active);color:var(--accent)}nav button:first-child{border-bottom:1px solid var(--line);border-radius:0;margin-bottom:7px;font-weight:750}
+nav button:hover:not(.active),#labels button:hover:not(.active){background:var(--paper)}.name-short,.home-short{display:none}
+#stageShell{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;background:#f2efe8}
+#stage{position:relative;overflow:hidden;min-height:0}canvas{display:block;width:100%;height:100%;touch-action:none}#reset{position:absolute;top:12px;left:12px;background:var(--white);border:1px solid var(--line);padding:0 12px;border-radius:5px}#status{position:absolute;bottom:8px;left:13px;font-size:12px;color:var(--muted);pointer-events:none;max-width:90%}
+#labels{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;padding:9px 12px 12px}#labels:empty{display:none}#labels button{border:1px solid var(--line);border-radius:5px;padding:4px 12px;background:var(--white);line-height:1.1}#labels .active{border-color:var(--accent);background:var(--accent);color:white}
+#info{min-width:0;min-height:0;overflow:auto;border-left:1px solid var(--line);padding:26px clamp(20px,3vw,48px) 32px;line-height:1.72}
+h1,h2{font-size:clamp(29px,3vw,44px);line-height:1.18;margin:0 0 16px}h2{font-size:clamp(29px,3vw,40px)}p{font-size:17px;margin:0 0 14px;word-break:keep-all;overflow-wrap:anywhere}
+.crumb{font-size:13px;color:var(--muted);margin:0 0 8px}.part-name{font-size:15px;color:var(--accent);font-weight:650}.entry{display:block;width:100%;text-align:left;border-bottom:1px solid var(--line);font-size:17px}.entry span{float:right;color:var(--accent)}
+#back,#detail-view,#resp-view{display:inline-block;width:auto;border:1px solid var(--line);padding:3px 12px;border-radius:5px;margin-bottom:13px;color:var(--accent)}#detail-view[aria-pressed=true]{background:var(--accent);color:white}#resp-view span{float:none}
+figure{margin:20px 0 0}figure img{max-width:100%;width:100%;height:auto;max-height:290px;object-fit:contain;background:var(--paper);border-radius:4px}figcaption{font-size:14px;line-height:1.55;color:var(--muted);margin-top:6px}figcaption a{display:inline-block;color:inherit}
+footer{grid-column:2/4;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}footer a{color:inherit}
+@media (max-width:780px), (orientation:portrait) and (max-width:1100px){
+main{display:block;height:auto;min-height:100dvh}
+nav{position:sticky;top:0;z-index:8;padding:5px 4px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;border-right:0;border-bottom:1px solid var(--line)}
+nav button{text-align:center;padding:4px 0;min-width:0;font-size:clamp(12px,2.3vw,15px)}nav button:first-child{margin:0;border-bottom:0}
+.home-full{display:none}.home-short{display:inline}#stageShell{display:block}
+#stage{height:clamp(230px,47dvh,460px)}#explorer[data-home=true] #stage{height:clamp(300px,53dvh,560px)}
+#info{padding:22px;border-left:0;border-top:1px solid var(--line);overflow:visible}footer{padding:12px 22px}
+}
+@media (max-width:400px){.name-full{display:none}.name-short{display:inline}#labels{gap:5px;padding-inline:8px}#labels button{padding-inline:9px;font-size:14px}}
