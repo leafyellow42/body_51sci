@@ -6,11 +6,11 @@ const $=id=>document.getElementById(id), stage=$('stage'), info=$('info');
 const entry=(name,en,match,desc,color)=>({name,en,match,desc,color});
 const systems=[
 {name:'운동기관',en:'MUSCULOSKELETAL SYSTEM',files:['skeletal','muscular'],items:[entry('뼈','Bones',(n,f)=>f==='skeletal','뼈는 몸을 지탱하고 몸속의 중요한 기관을 보호합니다. 뼈와 뼈가 만나는 곳에서는 몸을 움직일 수 있습니다.',0xe5d6b7),entry('근육','Muscles',(n,f)=>f==='muscular','근육은 수축하면서 뼈를 당깁니다. 여러 근육이 함께 작용하여 몸을 움직일 수 있습니다.',0xb66b59)]},
-{name:'소화기관',en:'DIGESTIVE SYSTEM',files:['organs'],items:[entry('입','Mouth',n=>['tongue','soft-palate'].includes(n)||/^(teeth|palatine-bone)(\.|$)/.test(n),'입에서는 이가 음식물을 잘게 부수고 혀가 음식물을 침과 섞어 줍니다. 모형에서 이와 혀, 입천장의 일부를 돌려 보면 각 부분이 어디에 있는지 살펴볼 수 있습니다.',0xb87969),entry('식도','Esophagus',n=>n==='oesophagus','식도는 입에서 삼킨 음식물이 위로 이동하는 통로입니다. 식도의 근육이 움직여 음식물을 아래로 보냅니다.',0xc68c79),entry('위','Stomach',n=>n==='stomach','식도를 지나온 음식물은 주머니처럼 생긴 위에 도착합니다. 위는 음식물이 들어오면 늘어나 음식물을 잠시 저장할 수 있습니다.\n위에서는 소화액이 나오고 근육이 움직여 음식물과 소화액을 섞어 줍니다. 음식물은 조금씩 작은창자로 이동합니다.',0xc77d65),entry('작은창자','Small intestine',n=>['small-intestine','duodenum'].includes(n),'작은창자에서는 음식물의 소화가 계속 이루어지고 영양소가 흡수됩니다. 남은 찌꺼기는 큰창자로 이동합니다.',0xd3a17c),entry('큰창자','Large intestine',n=>n==='colon','큰창자에서는 남은 음식물 찌꺼기에서 물을 흡수합니다. 남은 찌꺼기는 대변이 됩니다.',0xb57d65),entry('항문','Anus',()=>false,'대변이 몸 밖으로 나가는 곳입니다. 제공된 모델에는 항문이 별도 객체로 분리되어 있지 않아 큰창자 끝부분의 위치만 표시합니다.',0xb57d65)]},
+{name:'소화기관',en:'DIGESTIVE SYSTEM',files:['organs'],items:[entry('입','Mouth',n=>['tongue','soft-palate'].includes(n)||/^(teeth|palatine-bone)(\.|$)/.test(n),'입에서는 이가 음식물을 잘게 부수고 혀가 음식물을 침과 섞어 줍니다. 모형에서 이와 혀, 입천장의 일부를 돌려 보면 각 부분이 어디에 있는지 살펴볼 수 있습니다.',0xb87969),entry('식도','Esophagus',n=>n==='oesophagus','식도는 입에서 삼킨 음식물이 위로 이동하는 통로입니다. 식도의 근육이 움직여 음식물을 아래로 보냅니다.',0xc68c79),entry('위','Stomach',n=>n==='stomach','식도를 지나온 음식물은 주머니처럼 생긴 위에 도착합니다. 위는 음식물이 들어오면 늘어나 음식물을 잠시 저장할 수 있습니다.\n위에서는 소화액이 나오고 근육이 움직여 음식물과 소화액을 섞어 줍니다. 음식물은 조금씩 작은창자로 이동합니다.',0xc77d65),entry('작은창자','Small intestine',n=>['small-intestine','duodenum'].includes(n),'작은창자에서는 음식물의 소화가 계속 이루어지고 영양소가 흡수됩니다. 남은 찌꺼기는 큰창자로 이동합니다.',0xd3a17c),entry('큰창자','Large intestine',n=>n==='colon','큰창자에서는 남은 음식물 찌꺼기에서 물을 흡수합니다. 남은 찌꺼기는 대변이 됩니다.',0xb57d65),entry('항문','Anus',()=>false,'대변이 몸 밖으로 나가는 곳입니다. 큰창자의 끝부분인 직장 아래에 있습니다. 직장 모형 아래의 짧은 연결과 출구 표시는 위치를 알려 주는 학습용 도식입니다.',0xb57d65)]},
 {name:'순환기관',en:'CIRCULATORY SYSTEM',files:['vascular'],items:[entry('심장','Heart',n=>n==='heart','심장은 근육으로 이루어져 있으며 수축과 이완을 반복하여 혈액을 온몸으로 보냅니다.',0xb84c48),entry('혈관','Blood vessels',(n,f)=>f==='vascular'&&!['heart','heart-valves'].includes(n),'혈관은 혈액이 이동하는 통로입니다. 혈액은 산소와 영양소 등을 온몸에 전달합니다.',0xb46c67)]},
-{name:'호흡기관',en:'RESPIRATORY SYSTEM',files:['organs'],items:[entry('코','Nose',n=>/^(nasal-bone|nasal-cartilages|inferior-nasal-concha-bone)(\.|$)/.test(n)||n==='vomer','코는 공기가 몸 안으로 들어오는 통로입니다. 모형은 겉 피부 대신 코뼈와 코의 연골, 콧속의 뼈 일부를 보여 줍니다.',0xc98d80),entry('숨관','Trachea',n=>n==='trachea','숨관은 공기가 폐 쪽으로 이동하는 통로입니다.',0xc7a18b),entry('숨관가지','Bronchi',n=>n==='bronchi','숨관가지는 숨관에서 갈라져 양쪽 폐로 이어집니다.',0xb68c79),entry('폐','Lungs',n=>n==='lungs','폐에서는 공기 속 산소가 혈액으로 이동하고 혈액 속 이산화 탄소가 공기로 이동합니다.',0xc98d80)]},
+{name:'호흡기관',en:'RESPIRATORY SYSTEM',files:['organs'],items:[entry('코','Nose',n=>/^(nasal-bone|nasal-cartilages|inferior-nasal-concha-bone)(\.|$)/.test(n)||n==='vomer','코는 공기가 몸 안으로 들어오는 통로입니다. 코 안에서 목을 지나 숨관으로 이어지는 공기의 길을 학습용 도식으로 함께 표시합니다.',0xc98d80),entry('숨관','Trachea',n=>n==='trachea','숨관은 공기가 폐 쪽으로 이동하는 통로입니다.',0xc7a18b),entry('숨관가지','Bronchi',n=>n==='bronchi','숨관가지는 숨관에서 갈라져 양쪽 폐로 이어집니다.',0xb68c79),entry('폐','Lungs',n=>n==='lungs','폐에서는 공기 속 산소가 혈액으로 이동하고 혈액 속 이산화 탄소가 공기로 이동합니다.',0xc98d80)]},
 {name:'배설기관',en:'URINARY SYSTEM',files:['organs'],items:[entry('콩팥','Kidneys',n=>n.startsWith('kidney.'),'콩팥은 혈액 속 노폐물과 여분의 물 등을 걸러 오줌을 만듭니다.',0xa96b57),entry('오줌관','Ureters',n=>n.startsWith('ureter.'),'오줌관은 콩팥에서 만들어진 오줌을 방광으로 보내는 통로입니다.',0xd0ae8b),entry('방광','Bladder',n=>n==='urinary-bladder','방광은 오줌을 몸 밖으로 내보내기 전까지 잠시 저장합니다.',0xc5a18b)]}];
-let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('status').textContent='이 브라우저에서 WebGL을 사용할 수 없습니다.';throw e}renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;stage.prepend(renderer.domElement);const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.01,20), controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=.06;controls.maxDistance=5;scene.add(new T.HemisphereLight(0xfff6ed,0x8392a1,1.2));for(const [x,y,z,i] of [[2,3,4,2.6],[-3,1,2,.65],[-2,3,-4,1.4]]){let l=new T.DirectionalLight(0xffffff,i);l.position.set(x,y,z);scene.add(l)}
+let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('status').textContent='이 브라우저에서 WebGL을 사용할 수 없습니다.';throw e}renderer.localClippingEnabled=true;renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;stage.prepend(renderer.domElement);const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.01,20), controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=.06;controls.maxDistance=5;scene.add(new T.HemisphereLight(0xfff6ed,0x8392a1,1.2));for(const [x,y,z,i] of [[2,3,4,2.6],[-3,1,2,.65],[-2,3,-4,1.4]]){let l=new T.DirectionalLight(0xffffff,i);l.position.set(x,y,z);scene.add(l)}
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), cache=new Map(), root=new T.Group();scene.add(root);let sys=-1, selected=-1, selectedMesh=null, version=0, meshes=[],anchors=[],goal=null;const v=(x,y,z)=>new T.Vector3(x,y,z);
 /* A continuous, non-selectable body reference with a separately modelled smooth
    shorts region. Original pelvis skin is absent from the derived asset. */
@@ -18,6 +18,16 @@ const outline=new T.Group();
 outline.name='classroom-body-profile';
 scene.add(outline);
 const homeSkin=new T.MeshStandardMaterial({color:0xd1ac94,roughness:.88,side:T.FrontSide});
+homeSkin.onBeforeCompile=shader=>{
+ shader.vertexShader='varying vec3 vSchoolBody;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSchoolBody=(modelMatrix*vec4(transformed,1.0)).xyz;');
+ shader.fragmentShader='varying vec3 vSchoolBody;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ float wx=abs(vSchoolBody.x); float wy=vSchoolBody.y;
+ float shoulder=1.235+0.24*max(wx-.17,0.0);
+ float collar=1.49+0.06*smoothstep(.035,.08,wx);
+ if(wy>1.012 && wy<collar && (wx<.176 || (wx<.252 && wy>shoulder))){
+   diffuseColor.rgb=vec3(.104,.250,.284);
+ }`);
+};
 const homeCloth=new T.MeshStandardMaterial({color:0x55747c,roughness:.95,side:T.FrontSide});
 const ghost=new T.MeshBasicMaterial({color:0x86766b,transparent:true,opacity:.17,depthWrite:false,side:T.FrontSide});
 function setOutlineMode(){outline.traverse(o=>{if(o.isMesh){o.material=sys<0?(o.userData.cover?homeCloth:homeSkin):ghost;o.renderOrder=sys<0?0:5;}})}
@@ -53,7 +63,7 @@ function overview(){const box=new T.Box3();if(sys<0){box.setFromObject(outline);
 function boxFor(i){let b=new T.Box3();meshes.filter(m=>m.userData.item===i).forEach(m=>b.expandByObject(m));return b}
 function focus(i,hit=null){
  if(!anchors[i])return;
- if(selected!==i)detailView=false;
+ if(selected!==i)detailView=sys===3&&i===3;
  selected=i;selectedMesh=hit;
  let b=hit?new T.Box3().setFromObject(hit):boxFor(i);
  if(sys===2&&i===1&&!hit){const vessel=meshes.find(m=>m.userData.item===i&&studyData.examples[2].includes(modelName(m)));if(vessel)b=new T.Box3().setFromObject(vessel);}
@@ -66,17 +76,82 @@ function focus(i,hit=null){
  paint();panel();labels();
 }
 function paint(){for(const m of meshes){let i=m.userData.item, skin=i===-1;let color=skin?0xcdbba8:systems[sys]?.items[i]?.color||0xcdbba8;const n=modelName(m); if(sys===1&&i===0&&exactMouthBone.has(n))color=0xffe2b8;if(sys===3&&i===0)color=m.userData.family==='respiratory'?0x6b9fab:0xe7c6a4;if(sys===2&&i===1)color=m.userData.family==='veins'?0x436ea4:0xb95544;let op=selected<0||selected===i?1:sys===0?0:.14;
+ m.material.clippingPlanes=null;
+ if(m.userData.guide){color=sys===0?0x70a4b4:sys===1?0xb88358:0x42768e;if(sys===1&&selected===1&&i===0)op=.66;if(sys===3&&selected===1)op=.72;}
  if(sys===0&&m.userData.family==='joints')color=0x6599aa;
  if(sys===0&&selected>=0&&m===selectedMesh)color=0xf3a545;
  if(sys===4&&i===0){if(insideKidney(n)){op=selected===0&&detailView?(n.includes('cortex')?.22:1):0;color=n.includes('pyramids')?0xd29853:n.includes('columns')?0xd9826c:n.includes('papillae')?0xf6d5a0:0xd98d7c;}else if(selected===0&&detailView)op=0;}
  if(sys===4&&selected<0){if(i===1)color=0xd4aa62;if(i===2)color=0xb47a54;}
- if(sys===3&&i===3){if(selected===3&&detailView)op=.20;else if(selected<0)op=.48;color=n.includes('right')?0xce856d:0xbb6b67;}
- if(sys===3&&selected===3&&detailView&&(i===1||i===2)){op=1;color=0x387a9b;}
- m.visible=op>0;m.material.color.setHex(color);m.material.opacity=op;m.material.transparent=op<1;m.material.depthWrite=op===1;m.renderOrder=skin?3:op<1?2:0;}}
+ if(sys===3&&i===3){
+  const left=n.startsWith('HRA_left_');color=left?0xbb6b67:0xce856d;
+  if(selected===2)op=0;
+  else if(selected===3&&detailView&&left){op=.30;m.material.clippingPlanes=[cutPlane];}
+  else if(selected<0)op=.48;
+ }
+ if(sys===3&&selected===2&&i===1)op=.82;
+ if(sys===3&&selected===3&&detailView){if(i===1||(i===2&&m.userData.leftAirway)){op=1;color=0x387a9b;}else if(i!==3)op=0;}
+ m.visible=op>0;m.material.color.setHex(color);m.material.opacity=op;m.material.transparent=op<1;m.material.depthWrite=op===1;m.renderOrder=skin?3:op<1?2:0;}if(sectionEdges)sectionEdges.visible=sys===3&&selected===3&&detailView;}
 const credits='<footer>기관 모형: <a href="https://studyfi.com/lab/en/body/">StudyFi Lab Body Atlas v6</a> · 원자료 <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/">BodyParts3D(DBCLS)</a> 및 <a href="https://humanatlas.io/3d-reference-library">Human Reference Atlas(HuBMAP)</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. 보이는 구조·색상·위치를 수업용으로 조정했어요. 전신 윤곽은 <a href="https://marrow.akhan.me/credits/">Marrow</a> 파생 수정본(<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). <a href="model-credits.html">모형별 출처와 변경 내역</a></footer>';
-function panel(){if(sys<0){info.innerHTML='<small>EXPLORE THE HUMAN BODY</small><h2>우리 몸 탐구실</h2><p>탐구할 기관계를 선택하세요. 입체 모형을 움직이며 우리 몸의 구조와 기능을 알아봅시다.</p>'+systems.map((s,i)=>`<button class="entry" data-system="${i}">${s.name}<span>›</span></button>`).join('')+credits;info.querySelectorAll('[data-system]').forEach(b=>b.onclick=()=>switchSystem(+b.dataset.system));return}let s=systems[sys];if(selected<0){info.innerHTML=`<small>${s.en}</small><h2>${s.name}</h2><p>모형 또는 오른쪽 기관 이름을 눌러 조사하세요.</p>${sys===0?'<p class="part-name">푸른색: 갈비뼈와 가슴뼈 사이의 갈비연골</p>':''}`+credits}else{let o=s.items[selected];const part=sys===0&&selectedMesh?partLabels[modelName(selectedMesh)]:null;const canDetail=(sys===4&&selected===0)||(sys===3&&selected===3);const detailButton=canDetail?`<button id="detail-view" aria-pressed="${detailView}">${sys===4?(detailView?'콩팥 겉보기':'콩팥 속 보기'):(detailView?'폐 겉보기':'숨관가지 함께 보기')}</button>`:'';info.innerHTML=`<button id="back">← 전체 보기</button><p><small>${s.en} / ${String(selected+1).padStart(2,'0')}</small></p><h2>${o.name}</h2>${part?`<p class="part-name">선택한 부위: ${part}</p>`:''}<small>${o.en}</small>${detailButton}${o.desc.split('\n').map(p=>`<p>${p}</p>`).join('')}`+credits;const detail=$('detail-view');if(canDetail&&detail)detail.onclick=()=>{detailView=!detailView;paint();panel();$('detail-view')?.focus?.()};$('back').onclick=()=>{selected=-1;detailView=false;selectedMesh=null;overview();paint();panel();labels()}}info.scrollTop=0}
+function panel(){if(sys<0){info.innerHTML='<small>EXPLORE THE HUMAN BODY</small><h2>우리 몸 탐구실</h2><p>탐구할 기관계를 선택하세요. 입체 모형을 움직이며 우리 몸의 구조와 기능을 알아봅시다.</p>'+systems.map((s,i)=>`<button class="entry" data-system="${i}">${s.name}<span>›</span></button>`).join('')+credits;info.querySelectorAll('[data-system]').forEach(b=>b.onclick=()=>switchSystem(+b.dataset.system));return}let s=systems[sys];if(selected<0){info.innerHTML=`<small>${s.en}</small><h2>${s.name}</h2><p>모형 또는 오른쪽 기관 이름을 눌러 조사하세요.</p>${sys===0?'<p class="part-name">푸른색: 갈비연골. 8~10번의 연결은 학습용 도식이며, 11~12번은 앞에서 연결되지 않아요.</p>':sys===1?'<p class="part-name">목의 연결과 소화관 출구는 이동 경로를 보여 주는 도식이에요.</p>':sys===3?'<p class="part-name">코에서 숨관까지의 공기 길은 도식으로 이어 표시했어요.</p>':''}`+credits}else{let o=s.items[selected];const part=sys===0&&selectedMesh?partLabels[modelName(selectedMesh)]:null;const canDetail=(sys===4&&selected===0)||(sys===3&&selected===3);const detailButton=canDetail?`<button id="detail-view" aria-pressed="${detailView}">${sys===4?(detailView?'콩팥 겉보기':'콩팥 속 보기'):(detailView?'폐 겉모습만 보기':'한쪽 폐 단면 보기')}</button>`:'';info.innerHTML=`<button id="back">← 전체 보기</button><p><small>${s.en} / ${String(selected+1).padStart(2,'0')}</small></p><h2>${o.name}</h2>${part?`<p class="part-name">선택한 부위: ${part}</p>`:''}<small>${o.en}</small>${detailButton}${sys===3&&selected===3&&detailView?'<p class="part-name">오른쪽 폐: 겉모습 · 왼쪽 폐: 앞부분을 잘라 본 단면</p>':sys===3&&selected===2?'<p class="part-name">폐의 겉모양을 숨겨 숨관가지가 뻗는 모습을 보여 줘요.</p>':sys===1&&selected===5?'<p class="part-name">직장 모형 아래의 짧은 출구는 위치를 설명하는 도식이에요.</p>':''}${o.desc.split('\n').map(p=>`<p>${p}</p>`).join('')}`+credits;const detail=$('detail-view');if(canDetail&&detail)detail.onclick=()=>{detailView=!detailView;paint();panel();$('detail-view')?.focus?.()};$('back').onclick=()=>{selected=-1;detailView=false;selectedMesh=null;overview();paint();panel();labels()}}info.scrollTop=0}
+const cutPlane=new T.Plane(new T.Vector3(0,0,-1),.028);
+let sectionEdges=null;
+function addGuide(points,radius,item,role){
+ const curve=new T.CatmullRomCurve3(points.map(p=>v(...p)));
+ const geometry=new T.TubeGeometry(curve,Math.max(8,points.length*6),radius,10,false);
+ const material=new T.MeshStandardMaterial({color:0xba865c,roughness:.62,side:T.DoubleSide});
+ const mesh=new T.Mesh(geometry,material);
+ mesh.name=role;mesh.userData.item=item;mesh.userData.guide=role;root.add(mesh);meshes.push(mesh);return mesh;
+}
+function makeSectionEdges(){
+ const planeZ=.028, result=[],tmp=[v(0,0,0),v(0,0,0),v(0,0,0)];
+ for(const m of meshes){
+  if(m.userData.item!==3||!modelName(m).startsWith('HRA_left_'))continue;
+  const pos=m.geometry.getAttribute('position'),idx=m.geometry.index,count=idx?.count??pos.count;
+  for(let t=0;t<count;t+=3){
+   for(let k=0;k<3;k++)tmp[k].fromBufferAttribute(pos,idx?idx.getX(t+k):t+k).applyMatrix4(m.matrixWorld);
+   const points=[];
+   for(let k=0;k<3;k++){
+    const a=tmp[k],b=tmp[(k+1)%3],da=a.z-planeZ,db=b.z-planeZ;
+    if((da<=0&&db>0)||(db<=0&&da>0)){
+     const f=da/(da-db);points.push(a.x+f*(b.x-a.x),a.y+f*(b.y-a.y),planeZ+.001);
+    }
+   }
+   if(points.length===6)result.push(...points);
+  }
+ }
+ if(!result.length)return null;
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(result,3));
+ const edge=new T.LineSegments(g,new T.LineBasicMaterial({color:0xa25345,transparent:true,opacity:.72,depthWrite:false}));
+ edge.visible=false;edge.renderOrder=4;root.add(edge);return edge;
+}
+function addContinuity(i){
+ if(i===0){
+  for(const s of [-1,1]){
+   const raw=[[s*.093,1.103,.187],[s*.088,1.092,.177],[s*.089,1.071,.156],[s*.096,1.048,.137],[s*.106,1.035,.123]];
+   const tip=[[s*.117,1.0885,.1614],[s*.120,1.0603,.1341],[s*.119,1.0349,.1164]];
+   const world=p=>[p[0],p[1]+.07,p[2]-.092];
+   addGuide(raw.map(world),.006,0,'rib-arch-schematic');
+   for(let k=0;k<3;k++)addGuide([tip[k],[(tip[k][0]+raw[k+1][0])*.5,(tip[k][1]+raw[k+1][1])*.5,(tip[k][2]+raw[k+1][2])*.5],raw[k+1]].map(world),.0055,0,'rib-arch-schematic');
+  }
+ }
+ if(i===1){
+  // Actual pharynx + short schematic food passage (not additional tissue).
+  addGuide([[0,1.527,.054],[0,1.519,.032],[-.001,1.504,.020],[-.001,1.485,.021],[0,1.471,.010],[0,1.457,.002]],.007,0,'food-passage');
+  // The source contains the rectum; only its terminal extension below it is schematic.
+  addGuide([[.001,.838,-.050],[.001,.827,-.053],[0,.815,-.051],[0,.804,-.047]],.0075,5,'digestive-exit');
+  const dot=new T.Mesh(new T.SphereGeometry(.006,14,10),new T.MeshStandardMaterial({color:0x9a5c45,roughness:.7}));
+  dot.position.set(0,.804,-.047);dot.userData.item=5;dot.userData.guide='digestive-exit';dot.name='digestive-exit';root.add(dot);meshes.push(dot);
+ }
+ if(i===3){
+  // Nasal passage bends behind the mouth: clearly identified as a schematic route.
+  addGuide([[0,1.551,.097],[0,1.558,.075],[0,1.556,.050],[0,1.546,.029],[0,1.523,.013],[0,1.496,.010],[0,1.475,.013],[0,1.460,.010]],.007,0,'upper-airway');
+  addGuide([[0,1.361,-.007],[0,1.355,-.009],[.012,1.349,-.012],[.025,1.342,-.016]],.0075,2,'right-left-junction');
+  addGuide([[0,1.361,-.007],[0,1.355,-.009],[-.011,1.349,-.013],[-.020,1.340,-.018]],.0075,2,'right-left-junction');
+ }
+}
+
 function labels(){$('labels').replaceChildren();$('lines').replaceChildren();if(sys<0||selected>=0)return;systems[sys].items.forEach((o,i)=>{let b=document.createElement('button');b.innerHTML=`${String(i+1).padStart(2,'0')}　${o.name}<span>›</span>`;b.style.top=`${(i+1)/(systems[sys].items.length+1)*100}%`;b.onclick=()=>focus(i);$('labels').append(b);let l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('stroke','#9a8170');l.setAttribute('stroke-width','1');$('lines').append(l);let c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r','3');c.setAttribute('fill','#843e35');$('lines').append(c)})}
-async function switchSystem(i){let token=++version;sys=i;selected=-1;selectedMesh=null;detailView=false;goal=null;setOutlineMode();panel();$('labels').replaceChildren();$('lines').replaceChildren();$('status').textContent='3D 모형을 불러오는 중…';document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',j===i+1));try{root.visible=false;let models=await loadSystem(i);if(token!==version)return;for(const m of meshes)m.material.dispose();root.clear();meshes=[];models.forEach(({model,f})=>{let clone=model.clone(true);clone.position.y+=.07;clone.position.z-=.092;clone.traverse(m=>{if(!m.isMesh)return;const name=modelName(m);const item=i===0&&f==='joints'?(Object.hasOwn(ribCartilage,name)?0:undefined):i===4&&insideKidney(name)?0:studyIds[i]?.get(name);if(item==null){m.visible=false;return}m.userData.family=f;m.userData.item=item;const source=Array.isArray(m.material)?m.material[0]:m.material;m.material=new T.MeshStandardMaterial({map:source?.map??null,vertexColors:!!m.geometry.getAttribute('color'),roughness:source?.roughness??.65,metalness:0,side:T.FrontSide});meshes.push(m)});root.add(clone)});root.visible=true;root.updateMatrixWorld(true);anchors=i<0?[]:systems[i].items.map((o,j)=>{let b=boxFor(j);if(!b.isEmpty())return b.getCenter(v(0,0,0));if(i===1&&j===5){let c=boxFor(4);return v(c.getCenter(v(0,0,0)).x,c.min.y-.025,c.getCenter(v(0,0,0)).z)}return v(0,1.55,.08)});paint();if(i<0)meshes.filter(m=>m.parent&&m.userData.item===-1).forEach(m=>{m.material.opacity=.8;m.material.depthWrite=true});overview();labels();$('status').textContent='드래그: 회전 · 휠 또는 두 손가락: 확대';window.atlasReady=true}catch(e){if(token===version)$('status').textContent='모델 로딩 실패: '+e.message;console.error(e)}}
+async function switchSystem(i){let token=++version;sys=i;selected=-1;selectedMesh=null;detailView=false;goal=null;setOutlineMode();panel();$('labels').replaceChildren();$('lines').replaceChildren();$('status').textContent='3D 모형을 불러오는 중…';document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',j===i+1));try{root.visible=false;let models=await loadSystem(i);if(token!==version)return;for(const m of meshes){m.material.dispose();if(m.userData.guide)m.geometry.dispose();}if(sectionEdges){sectionEdges.geometry.dispose();sectionEdges.material.dispose();sectionEdges=null;}root.clear();meshes=[];models.forEach(({model,f})=>{let clone=model.clone(true);clone.position.y+=.07;clone.position.z-=.092;clone.traverse(m=>{if(!m.isMesh)return;const name=modelName(m);const special=i===1&&f==='digestive'?(name==='FJ2571'?5:['FJ2770','FJ2814'].includes(name)?0:undefined):undefined;const item=special!=null?special:i===0&&f==='joints'?(Object.hasOwn(ribCartilage,name)?0:undefined):i===4&&insideKidney(name)?0:studyIds[i]?.get(name);if(item==null){m.visible=false;return}m.userData.family=f;m.userData.item=item;const source=Array.isArray(m.material)?m.material[0]:m.material;m.material=new T.MeshStandardMaterial({map:source?.map??null,vertexColors:!!m.geometry.getAttribute('color'),roughness:source?.roughness??.65,metalness:0,side:T.FrontSide});meshes.push(m)});root.add(clone)});addContinuity(i);root.visible=true;root.updateMatrixWorld(true);if(i===3){meshes.forEach(m=>{if(m.userData.item===2)m.userData.leftAirway=new T.Box3().setFromObject(m).getCenter(v(0,0,0)).x>-.003;});sectionEdges=makeSectionEdges();}anchors=i<0?[]:systems[i].items.map((o,j)=>{let b=boxFor(j);if(!b.isEmpty())return b.getCenter(v(0,0,0));if(i===1&&j===5){let c=boxFor(4);return v(c.getCenter(v(0,0,0)).x,c.min.y-.025,c.getCenter(v(0,0,0)).z)}return v(0,1.55,.08)});paint();if(i<0)meshes.filter(m=>m.parent&&m.userData.item===-1).forEach(m=>{m.material.opacity=.8;m.material.depthWrite=true});overview();labels();$('status').textContent='드래그: 회전 · 휠 또는 두 손가락: 확대';window.atlasReady=true}catch(e){if(token===version)$('status').textContent='모델 로딩 실패: '+e.message;console.error(e)}}
 $('nav').innerHTML=['홈',...systems.map(s=>s.name)].map((n,i)=>`<button data-i="${i-1}">${n}</button>`).join('');$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>switchSystem(+b.dataset.i));$('reset').onclick=()=>selected<0?overview():focus(selected,selectedMesh);controls.addEventListener('start',()=>goal=null);
 let down;renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>7||sys<0)return;let r=renderer.domElement.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);let hit=ray.intersectObjects(meshes.filter(m=>m.visible&&m.userData.item>=0),false)[0];if(hit&&root.visible)focus(hit.object.userData.item,sys===0||sys===2?hit.object:null)});
 new ResizeObserver(()=>{let w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}).observe(stage);cameraTo(v(0,.86,0),3.4,true);function frame(){requestAnimationFrame(frame);if(goal){camera.position.lerp(goal.p,.085);controls.target.lerp(goal.target,.085);if(camera.position.distanceTo(goal.p)<.001&&controls.target.distanceTo(goal.target)<.001)goal=null}controls.update();renderer.render(scene,camera);if(sys>=0&&selected<0){let w=stage.clientWidth,h=stage.clientHeight;anchors.forEach((a,i)=>{let l=$('lines').children[i*2],c=$('lines').children[i*2+1];if(!l)return;let p=a.clone().project(camera),x=(p.x+1)*w/2,y=(1-p.y)*h/2,ey=(i+1)/(anchors.length+1)*h;l.setAttribute('x1',x);l.setAttribute('y1',y);l.setAttribute('x2',w*.72);l.setAttribute('y2',ey);c.setAttribute('cx',x);c.setAttribute('cy',y)})}}frame();switchSystem(-1);
