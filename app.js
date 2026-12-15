@@ -12,35 +12,16 @@ const systems=[
 {name:'배설기관',en:'URINARY SYSTEM',files:['organs'],items:[entry('콩팥','Kidneys',n=>n.startsWith('kidney.'),'콩팥은 혈액 속 노폐물과 여분의 물 등을 걸러 오줌을 만듭니다.',0xa96b57),entry('오줌관','Ureters',n=>n.startsWith('ureter.'),'오줌관은 콩팥에서 만들어진 오줌을 방광으로 보내는 통로입니다.',0xd0ae8b),entry('방광','Bladder',n=>n==='urinary-bladder','방광은 오줌을 몸 밖으로 내보내기 전까지 잠시 저장합니다.',0xc5a18b)]}];
 let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:true})}catch(e){$('status').textContent='이 브라우저에서 WebGL을 사용할 수 없습니다.';throw e}renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;stage.prepend(renderer.domElement);const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.01,20), controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=.06;controls.maxDistance=5;scene.add(new T.HemisphereLight(0xfff6ed,0x8392a1,1.2));for(const [x,y,z,i] of [[2,3,4,2.6],[-3,1,2,.65],[-2,3,-4,1.4]]){let l=new T.DirectionalLight(0xffffff,i);l.position.set(x,y,z);scene.add(l)}
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), cache=new Map(), root=new T.Group();scene.add(root);let sys=-1, selected=-1, selectedMesh=null, version=0, meshes=[],anchors=[],goal=null;const v=(x,y,z)=>new T.Vector3(x,y,z);
-/* Neutral reference outline only. No scanned skin or reproductive geometry.
-   It is separate from the selectable meshes and never changes the camera fit. */
-function makeOutline(){
- const group=new T.Group();
- const shade=new T.MeshBasicMaterial({color:0xa39a90,transparent:true,opacity:.125,depthWrite:false,side:T.FrontSide});
- const sphere=new T.SphereGeometry(1,32,18);
- function oval(x,y,z,sx,sy,sz,tilt=0){
-  const m=new T.Mesh(sphere,shade);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.z=tilt;m.renderOrder=5;
-  m.raycast=()=>{};group.add(m);
- }
- // Body outline in the same standing, metre-scale coordinate system as the organs.
- oval(0,1.64,.012,.087,.116,.106);
- oval(0,1.515,-.003,.048,.087,.063);
- oval(0,1.34,-.012,.208,.204,.125);
- oval(0,1.145,-.002,.151,.199,.108);
- oval(0,.945,-.006,.164,.152,.113);
- for(const sign of [-1,1]){
-  oval(sign*.211,1.316,-.014,.063,.183,.067,sign*.16);
-  oval(sign*.256,1.076,-.007,.044,.158,.051,sign*.16);
-  oval(sign*.282,.909,.005,.039,.081,.039,sign*.14);
-  oval(sign*.087,.749,-.013,.080,.238,.082,sign*.025);
-  oval(sign*.093,.358,-.009,.056,.225,.06,-sign*.022);
-  oval(sign*.096,.099,.038,.054,.061,.114);
- }
- group.name='neutral-body-outline';
- return group;
-}
-const outline=makeOutline();
+/* A continuous, non-selectable body reference with a separately modelled smooth
+   shorts region. Original pelvis skin is absent from the derived asset. */
+const outline=new T.Group();
+outline.name='classroom-body-profile';
 scene.add(outline);
+loader.loadAsync('models/classroom-profile.glb').then(({scene:profile})=>{
+ const shade=new T.MeshBasicMaterial({color:0x86766b,transparent:true,opacity:.17,depthWrite:false,side:T.FrontSide});
+ profile.traverse(o=>{if(o.isMesh){o.material=shade;o.renderOrder=5;o.raycast=()=>{};}});
+ outline.add(profile);
+}).catch(e=>console.warn('Body reference unavailable',e));
 
 const hiFiles={"muscular":["muscular-abdomen.hi.28948cc1bf.glb","muscular-back.hi.df78db29dd.glb","muscular-head.hi.5835d87e5e.glb","muscular-lower-limb.hi.1288a81579.glb","muscular-neck.hi.1dc80a11c8.glb","muscular-pelvis.hi.0aa32a6d7e.glb","muscular-thorax.hi.2de3c52360.glb","muscular-upper-limb.hi.051bd58a72.glb"],"organs":["organs-abdomen.hi.13933a38d3.glb","organs-head.hi.ca227f66a7.glb","organs-pelvis.hi.2735371e6c.glb","organs-thorax.hi.ee0a0563ef.glb"],"skeletal":["skeletal-back.hi.9e4ce5ef8c.glb","skeletal-head.hi.65093c6f6b.glb","skeletal-lower-limb.hi.90e938b12c.glb","skeletal-neck.hi.83adc1c20a.glb","skeletal-pelvis.hi.1e6cc681d0.glb","skeletal-thorax.hi.ecb69defd8.glb","skeletal-upper-limb.hi.99056f6f8f.glb"],"vascular":["vascular-abdomen.hi.28b01abb46.glb","vascular-back.hi.17a77211d0.glb","vascular-head.hi.7a36386d6b.glb","vascular-lower-limb.hi.d676adb87c.glb","vascular-neck.hi.dbe0736497.glb","vascular-pelvis.hi.9c82e0c792.glb","vascular-thorax.hi.7c2bc8f922.glb","vascular-upper-limb.hi.0b6db565e7.glb"]};
 const modelName=m=>m.userData?.name||m.name;

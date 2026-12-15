@@ -10,3 +10,7 @@
 ## 모형 및 출처
 
 [Marrow의 지역 GLB](https://marrow.akhan.me/downloads/)와 기존 경량 모형을 이용합니다. 파생 원본: Z-Anatomy, BodyParts3D (Database Center for Life Science). [출처 및 이용 조건](https://marrow.akhan.me/credits/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). 모델 데이터는 원본 그대로 두고 화면에 표시할 기관, 색과 조명을 수업 범위에 맞춰 조정했습니다.
+
+### 반투명 수업용 인체 윤곽
+
+`models/classroom-profile.glb`는 위에 표시한 Marrow 원본의 전신 윤곽을 가공한 파일입니다. 원본 골반 표면을 제거하고 평평한 반바지 형태의 새 표면을 제작했습니다. [Marrow 원본](https://marrow.akhan.me/downloads/), Z-Anatomy, BodyParts3D 출처를 표시하며 파생 윤곽은 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)으로 배포합니다.
