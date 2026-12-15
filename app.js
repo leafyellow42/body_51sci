@@ -32,7 +32,9 @@ function fit(box,labelsOn=false,tight=false){
  const c=box.getCenter(v(0,0,0)),size=box.getSize(v(0,0,0));
  const aspect=Math.max(.25,stage.clientWidth/Math.max(1,stage.clientHeight)), th=Math.tan(T.MathUtils.degToRad(camera.fov*.5));
  const w=labelsOn?.63:.84, h=tight?.85:.77;
- const d=Math.max(.10,size.y/(2*th*h),size.x/(2*th*aspect*w))+size.z*.58;
+ // Keep nearby structures in frame when a small bone or muscle is picked.
+ const minDistance=sys===0&&tight?1.38:.10;
+ const d=Math.max(minDistance,size.y/(2*th*h),size.x/(2*th*aspect*w))+size.z*.58;
  if(labelsOn)c.x+=d*th*aspect*.25;
  cameraTo(c,d);
 }
