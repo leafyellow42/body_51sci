@@ -85,7 +85,7 @@ function overview(){const box=new T.Box3();if(sys<0){box.setFromObject(outline);
 function boxFor(i){let b=new T.Box3();meshes.filter(m=>m.userData.item===i).forEach(m=>b.expandByObject(m));return b}
 function focus(i,hit=null){
  if(!anchors[i])return;
- if(selected!==i)detailView=false;
+ if(selected!==i){detailView=false;closeStomach();}
  selected=i;selectedMesh=hit;
  let b=hit?new T.Box3().setFromObject(hit):boxFor(i);
  if(sys===2&&i===1&&!hit){const vessel=meshes.find(m=>m.userData.item===i&&studyData.examples[2].includes(modelName(m)));if(vessel)b=new T.Box3().setFromObject(vessel);}
@@ -101,6 +101,66 @@ function focus(i,hit=null){
  paint(true);panel();labels();
 }
 const dimming=new Set();
+// A second, pre-cut educational mesh occupies the exterior stomach's existing bounds.
+const stomachGroup=new T.Group();stomachGroup.visible=false;scene.add(stomachGroup);
+let stomachAsset=null, stomachRequest=null, stomachMeshes=[],stomachShown=false,stomachBusy=false;
+let stomachMix=0,stomachTransition=null,stomachEpoch=0,stomachError='';
+const isStomach=()=>sys===1&&selected===2;
+function syncStomachOpacity(){
+ stomachGroup.visible=stomachMix>.004;
+ for(const m of stomachMeshes)setOrganOpacity(m,stomachMix);
+ if(isStomach()){
+  for(const m of meshes)if(m.userData.item===2){dimming.delete(m);setOrganOpacity(m,1-stomachMix);}
+ }
+}
+function closeStomach(){
+ stomachEpoch++;stomachShown=false;stomachBusy=false;stomachError='';
+ stomachMix=0;stomachTransition=null;syncStomachOpacity();
+}
+async function loadStomachInside(){
+ if(!stomachRequest)stomachRequest=load('models/stomach-inside.glb').then(model=>{
+  const modelCopy=model.clone(true);modelCopy.updateMatrixWorld(true);
+  const bounds=new T.Box3().setFromObject(modelCopy);
+  if(bounds.isEmpty())throw new Error('empty stomach');
+  const parts=[];
+  modelCopy.traverse(m=>{
+   if(!m.isMesh)return;
+   m.material=m.material.clone();m.material.side=T.FrontSide;parts.push(m);
+  });
+  if(!parts.some(m=>/rugae/i.test(m.name)))throw new Error('missing folds');
+  stomachGroup.add(modelCopy);stomachMeshes=parts;
+  return {center:bounds.getCenter(v(0,0,0)),size:bounds.getSize(v(0,0,0))};
+ }).catch(e=>{stomachRequest=null;throw e});
+ return stomachRequest;
+}
+async function toggleStomach(){
+ if(!isStomach()||stomachBusy)return;
+ if(!stomachShown&&!stomachAsset){
+  const epoch=++stomachEpoch;stomachBusy=true;stomachError='';panel();$('stomach-inside')?.focus({preventScroll:true});
+  try{const asset=await loadStomachInside();if(epoch!==stomachEpoch||!isStomach())return;stomachAsset=asset;}
+  catch(e){if(epoch!==stomachEpoch||!isStomach())return;stomachBusy=false;stomachError='위 단면을 불러오지 못했어요. 다시 눌러 주세요.';panel();return;}
+  stomachBusy=false;
+ }
+ const dest=boxFor(2);
+ if(dest.isEmpty())return;
+ const size=dest.getSize(v(0,0,0)),center=dest.getCenter(v(0,0,0));
+ stomachGroup.scale.set(size.x/stomachAsset.size.x,size.y/stomachAsset.size.y,size.z*.83/stomachAsset.size.z);
+ stomachGroup.position.copy(center).sub(stomachAsset.center.clone().multiply(stomachGroup.scale));
+ stomachShown=!stomachShown;
+ if(stomachShown)fit(dest,false,true);
+ if(reduceMotion?.matches){stomachMix=stomachShown?1:0;stomachTransition=null;syncStomachOpacity();}
+ else stomachTransition={from:stomachMix,to:stomachShown?1:0,start:performance.now()};
+ panel();$('stomach-inside')?.focus({preventScroll:true});
+}
+function stepStomach(now){
+ if(!stomachTransition||!isStomach())return;
+ const {from,to,start}=stomachTransition;
+ const t=Math.min(1,Math.max(0,(now-start)/630));
+ const smooth=t*t*(3-2*t);
+ stomachMix=from+(to-from)*smooth;
+ syncStomachOpacity();
+ if(t===1)stomachTransition=null;
+}
 const reduceMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 function setOrganOpacity(m,opacity){
  m.visible=opacity>.004;m.material.opacity=opacity;
@@ -136,7 +196,9 @@ function paint(animate=false){for(const m of meshes){let i=m.userData.item, skin
  m.userData.targetOpacity=op;dimming.delete(m);
  if(animate&&!reduceMotion?.matches&&m.visible&&op>0&&op<1&&Math.abs(m.material.opacity-op)>.012)dimming.add(m);
  else setOrganOpacity(m,op);
-}}
+ }
+ if(isStomach()&&stomachMix>0)syncStomachOpacity();
+}
 const organText={"뼈":"팔꿈치를 굽힐 때 팔의 모양은 달라지지만, 팔 속 뼈가 고무처럼 휘는 건 아니에요. 위팔뼈와 아래팔뼈가 만나는 곳에서 두 뼈 사이의 각도가 달라져요. 이렇게 뼈와 뼈가 만나는 곳을 **관절**이라고 해요. 뼈는 몸을 움직일 때 지렛대처럼 쓰이기도 하고, 머리뼈나 갈비뼈처럼 중요한 기관을 감싸 보호하기도 해요.\n그럼 뼈는 어디에서 길어질까요? 자라는 아이의 팔과 다리에 있는 긴 뼈 끝에는 **성장판**이 있어요. 이 부분에서 새 뼈가 만들어지면서 뼈가 길어져요. 성장판이 닫히는 시기는 사람마다 다르지만, 닫힌 뒤에는 그 뼈가 더 길어지지 않아요. 그렇다고 뼈가 다 자란 날부터 바로 약해지는 건 아니에요. 키 성장이 끝난 뒤에도 뼈 조직의 양은 한동안 늘어날 수 있어요.","근육":"팔을 천천히 굽히면서 다른 손으로 위팔 앞쪽을 만져 보세요. 힘을 주면 앞쪽 근육이 단단해지는 게 느껴져요. 이 근육이 짧아지며 아래팔뼈를 당기기 때문에 팔이 굽혀져요. 다시 팔을 펼 때 같은 근육이 뼈를 반대로 밀어내는 건 아니에요. 이번에는 위팔 뒤쪽 근육이 주로 힘을 써서 뼈를 당겨요. 근육은 밀기보다 당기는 방식으로 뼈를 움직여서, 반대 방향으로 움직일 때는 다른 근육이 힘을 써요.\n손가락을 움직일 때 힘이 꼭 손가락에서만 나오는 것도 아니에요. 손가락을 움직이는 근육 중에는 아래팔에 있는 것도 있어요. 그 근육에 붙은 길고 질긴 **힘줄**이 손가락뼈까지 이어져서 힘을 전달해요. 주먹을 쥘 때 아래팔에도 힘이 들어가는 이유예요.","입":"밥을 오래 씹다 보면 처음보다 단맛이 느껴질 때가 있어요. 입에서 음식을 잘게 부수는 일만 일어나는 게 아니기 때문이에요. 밥의 주성분인 녹말은 작은 당들이 길게 이어진 형태인데, 침 속의 물질이 그 긴 줄을 더 짧게 잘라 주기 시작해요. 잘게 부순 음식을 혀가 침과 골고루 섞어 주면, 삼키기도 쉬워져요.","식도":"누워서 침을 삼켜도 침은 위까지 가요. 식도는 우리가 삼킨 것을 위까지 보내는 통로예요. 식도 벽의 근육은 삼킨 것의 바로 뒤부터 차례로 오므라들면서 위가 있는 방향으로 밀어 줘요. 말랑한 관을 뒤에서부터 조금씩 눌러 내용물을 밀어내는 모습과 비슷해요. 그래서 음식은 식도 안에서 그냥 떨어지는 게 아니라, 근육의 움직임을 따라 이동해요.","위":"위로 들어온 음식은 곧장 작은창자로 쏟아지지 않아요. 위가 음식을 잠깐 담아 두고, 벽의 근육을 움직여 위액과 섞은 뒤 조금씩 보내요. 위액에는 강한 산이 들어 있어서 소화를 도우면서, 음식과 함께 들어온 많은 세균이 살아남기 어렵게도 해요. 그런데 위는 왜 그 산에 상하지 않을까요? 위 안쪽을 덮은 미끈한 점액층이 위 벽을 보호해 줘요.","작은창자":"위에서 물러진 음식은 작은창자에 도착해 더 작은 물질로 나뉘어요. 그중 우리 몸에 필요한 영양소 대부분은 작은창자 벽을 지나 몸속으로 들어가요. 이걸 **흡수**라고 해요. 작은창자 안쪽을 자세히 들여다보면 매끈한 미끄럼틀처럼 생기지 않았어요. 주름과 **융털**이라고 하는 아주 작은 돌기들이 있어요. 이 돌기들 덕분에 작은창자 안쪽에서 영양소를 흡수할 수 있는 면이 넓어져요.","큰창자":"작은창자를 지난 내용물에도 물이 남아 있어요. 큰창자는 그 물의 일부를 다시 받아들이고, 남은 내용물은 점점 더 되직해져 대변이 돼요. 큰창자에 사는 세균은 우리가 다 소화하지 못한 음식물 성분의 일부를 분해해요. 그때 기체도 만들어져요. 방귀에 들어 있는 기체 중에는 입으로 삼킨 공기도 있지만, 이렇게 큰창자에서 만들어진 것도 있어요.","항문":"큰창자의 끝부분을 **직장**이라고 해요. 대변은 여기 잠시 머물렀다가 그 아래의 출구인 항문으로 나와요. 항문 둘레에는 고리 모양의 근육이 있어 평소에는 출구를 닫아 둬요. 그중에는 우리가 힘을 줘 조절할 수 있는 근육도 있어서, 대변이 직장에 도착했다고 해서 곧바로 나오는 것은 아니에요.","심장":"손목을 가볍게 짚어 보면 일정하게 톡톡 뛰는 느낌이 나요. 손목에 심장이 있는 것도 아닌데 왜 그럴까요? 가슴 안의 심장이 혈액을 힘껏 밀어낼 때 혈관 벽도 순간적으로 늘어났다가 돌아와요. 그 움직임이 손목까지 전해져 느껴지는 것이 **맥박**이에요.\n심장이 오므라들면 혈액이 밖으로 나가고, 힘을 풀면 돌아온 혈액으로 다시 채워져요. 우리가 잠들어 있어도 이 움직임이 계속되는 건 심장 안에 박동을 시작하는 신호를 스스로 만드는 부분이 있기 때문이에요. 운동장에서 달린 뒤 가슴이 평소보다 쿵쿵 뛰는 건, 일하는 근육에 산소를 더 빨리 보내야 해서 심장이 혈액을 더 자주 내보내기 때문이에요.","혈관":"심장이 피를 한 번 밀어냈다고 해서, 그 피가 심장 밖에서 사라지는 건 아니에요. 심장에서 나가는 길을 **동맥**, 심장으로 돌아오는 길을 **정맥**이라고 해요. 몸속을 가다 보면 혈관은 실처럼 아주 가는 길로 갈라져요. 이렇게 가는 혈관을 **모세 혈관**이라고 해요. 혈액은 그곳에서 산소와 영양소를 몸에 건네고, 이산화 탄소 같은 물질을 받아 다시 돌아와요.\n피부 아래로 보이는 정맥은 파랗게 보이기도 해요. 그렇다고 그 속에 파란 피가 흐르는 건 아니에요. 피는 산소를 얼마나 가지고 있느냐에 따라 더 밝거나 어두워 보일 수 있지만, 둘 다 붉은색이에요. 피부를 지나 우리 눈으로 돌아오는 빛 때문에 혈관이 파란빛으로 보일 수 있어요.","코":"찬 공기를 들이마셔도 그 공기가 바깥 온도 그대로 폐까지 가는 건 아니에요. 공기가 코 안쪽 표면을 지나면서 조금 더 따뜻하고 촉촉해져요. 끈끈한 점액은 들이마신 먼지의 일부를 붙잡아요. 코는 음식 맛을 느낄 때도 한몫해요. 코가 막히면 혀로 단맛이나 짠맛은 느껴도, 음식의 냄새를 잘 맡지 못해 평소와 같은 풍미를 느끼기 어려워요.","숨관":"코로 들어온 공기는 목을 지나 **숨관**으로 들어가요. 숨관은 가슴 쪽으로 내려가는 공기의 길이고, 음식물이 내려가는 식도와는 다른 관이에요. 숨관 벽에는 고리처럼 생긴 연골이 여러 개 붙어 있어요. 연골은 뼈보다 잘 휘지만 모양을 받쳐 줄 수 있는 조직이에요. 그래서 목을 움직여도 숨관이 종이 빨대처럼 쉽게 눌려 막히지 않아요.","숨관가지":"숨관은 가슴 안쪽에서 두 갈래로 갈라져요. 한 갈래는 오른쪽 폐, 다른 갈래는 왼쪽 폐로 들어가요. 하지만 공기의 길이 거기서 끝나는 건 아니에요. 폐 안에서 굵은 길이 더 가는 길로, 그 길이 다시 더 가는 길로 여러 번 갈라져요. 폐의 한쪽에만 공기가 모이는 게 아니라 안쪽 여러 곳으로 퍼질 수 있는 이유예요.","폐":"숨을 들이마시면 폐 속 아주 작은 공기주머니까지 공기가 들어와요. 이 주머니 바로 곁에는 가느다란 혈관이 지나가요. 공기 속 산소는 그 얇은 벽을 지나 혈액으로 들어가요. 반대로 혈액이 가져온 이산화 탄소는 주머니 쪽으로 옮겨 왔다가, 우리가 숨을 내쉴 때 몸 밖으로 나가요.\n두 폐가 거울처럼 똑같이 생긴 건 아니에요. 오른쪽 폐는 세 부분, 왼쪽 폐는 두 부분으로 나뉘어요. 심장이 가슴 가운데에서 왼쪽으로 조금 치우쳐 있어, 왼쪽 폐가 오른쪽보다 작아요.","콩팥":"콩팥은 등 쪽에 하나씩 있는 콩 모양의 기관이에요. 혈액이 콩팥을 지나면, 몸에서 생긴 노폐물과 물 등이 걸러져요. 여기서 오줌이 만들어지지만, 걸러 낸 물이 전부 오줌으로 나가는 건 아니에요. 몸에 필요한 물은 대부분 혈액으로 다시 돌아가요. 콩팥은 필요 없는 찌꺼기를 내보낼 뿐 아니라, 우리 몸에 물이 너무 많거나 너무 적지 않게 조절하는 데에도 도움을 줘요.","오줌관":"콩팥에서 만들어진 오줌은 가느다란 **오줌관**을 타고 방광에 도착해요. 양쪽 콩팥에서 관이 하나씩 내려오지만, 둘 다 같은 방광으로 이어져요. 서 있을 때만 오줌이 흘러가는 건 아니에요. 오줌관 벽의 근육이 위쪽부터 차례로 오므라들며 오줌을 밀어 보내요. 식도가 삼킨 음식을 밀어 보내는 것과 비슷해서, 누워서 자는 동안에도 오줌은 방광에 모여요.","방광":"방광은 오줌이 들어오는 동안 잠시 담아 두는 주머니예요. 처음엔 작지만, 오줌이 모일수록 벽이 조금씩 늘어나요. 어느 정도 늘어나면 신호가 뇌에 전달되어 화장실에 가고 싶다는 걸 느끼게 돼요. 그러니까 화장실에 가고 싶은 순간에 방광에서 오줌을 새로 만드는 게 아니에요. 콩팥에서 이미 만들어진 오줌이 방광에 모여 있다가 몸 밖으로 나가는 거예요."};
 Object.assign(organText,{
  '간':'간은 오른쪽 윗배에 있는 큰 기관이에요. 음식이 간을 지나가지는 않지만, 간은 작은창자에서 쓰는 **쓸개즙**을 만들어요. 쓸개즙은 큰 기름방울을 작은 방울들로 나누는 데 도움을 줘요. 기름이 넓게 퍼져 소화액과 닿는 곳이 늘면, 지방을 더 잘 소화할 수 있어요.',
@@ -157,12 +219,14 @@ function panel(){
  }else{
   const o=s.items[selected],part=sys===0&&selectedMesh?partLabels[modelName(selectedMesh)]:null,canDetail=sys===4&&selected===0;
   const resp=sys===3&&selected===3?`<p class="part-name">양쪽 폐의 겉모양을 보여 줘요.</p><button id="resp-view" data-target="2">숨관가지 보기 <span aria-hidden="true">›</span></button>`:sys===3&&selected===2?`<p class="part-name">폐의 겉모양을 숨겨 양쪽으로 뻗는 숨관가지를 보여 줘요.</p><button id="resp-view" data-target="3">폐 겉모양 보기 <span aria-hidden="true">›</span></button>`:'';
+  const stomachTool=isStomach()?`<button id="stomach-inside" aria-pressed="${stomachShown}" ${stomachBusy?'aria-disabled="true"':''}>${stomachBusy?'위 단면 불러오는 중…':stomachShown?'위 겉모양 보기':'위 안쪽 보기'}</button>${stomachError?`<p role="status" class="part-name">${stomachError}</p>`:stomachShown?'<p class="part-name">앞쪽을 열어 안쪽 주름을 보여 주는 학습용 모형이에요. 위가 음식으로 채워져 늘어나면 이 주름은 펴져요.</p>':''}`:'';
   const supporting=sys===1&&selected>=6;
   const paragraphs=(organText[o.name]??o.desc).split('\n').map(p=>`<p>${p.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')}</p>`).join('');
-  info.innerHTML=`<button id="back">← ${s.name} 전체</button><p class="crumb">${supporting?'소화를 돕는 기관':s.name}</p><h2>${o.name}</h2>${part?`<p class="part-name">선택한 부위: ${part}</p>`:''}${canDetail?`<button id="detail-view" aria-pressed="${detailView}">${detailView?'콩팥 겉보기':'콩팥 속 보기'}</button>`:''}${resp}${sys===1&&selected===5?'<p class="part-name">직장 아래에 보이는 짧은 출구는 위치를 설명하는 도식이에요.</p>':''}${paragraphs}${organPhotos[o.name]??''}${supporting?'<p class="source-note"><a href="https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works">설명 출처: 미국 국립당뇨병·소화기·신장질환연구소</a></p>':''}`;
+  info.innerHTML=`<button id="back">← ${s.name} 전체</button><p class="crumb">${supporting?'소화를 돕는 기관':s.name}</p><h2>${o.name}</h2>${part?`<p class="part-name">선택한 부위: ${part}</p>`:''}${canDetail?`<button id="detail-view" aria-pressed="${detailView}">${detailView?'콩팥 겉보기':'콩팥 속 보기'}</button>`:''}${resp}${stomachTool}${sys===1&&selected===5?'<p class="part-name">직장 아래에 보이는 짧은 출구는 위치를 설명하는 도식이에요.</p>':''}${paragraphs}${organPhotos[o.name]??''}${supporting?'<p class="source-note"><a href="https://www.niddk.nih.gov/health-information/digestive-diseases/digestive-system-how-it-works">설명 출처: 미국 국립당뇨병·소화기·신장질환연구소</a></p>':''}`;
+  const stomachButton=$('stomach-inside');if(stomachButton)stomachButton.onclick=toggleStomach;
   const respButton=$('resp-view');if(respButton)respButton.onclick=()=>{focus(+respButton.dataset.target);$('resp-view')?.focus?.()};
   const detail=$('detail-view');if(detail)detail.onclick=()=>{detailView=!detailView;paint();panel();$('detail-view')?.focus?.()};
-  $('back').onclick=()=>{selected=-1;detailView=false;selectedMesh=null;overview();paint(true);panel();labels();$('labels').firstElementChild?.focus({preventScroll:true})};
+  $('back').onclick=()=>{closeStomach();selected=-1;detailView=false;selectedMesh=null;overview();paint(true);panel();labels();$('labels').firstElementChild?.focus({preventScroll:true})};
  }
  info.scrollTop=0;
 }
@@ -203,7 +267,7 @@ function labels(){
  }
  Array.from(group.children).filter(b=>b.dataset.organ!==undefined).forEach(b=>{const active=+b.dataset.organ===selected;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
 }
-async function switchSystem(i){let token=++version;sys=i;selected=-1;selectedMesh=null;detailView=false;goal=null;setOutlineMode();panel();$('labels').replaceChildren();labels();$('status').textContent='3D 모형을 불러오는 중…';document.querySelectorAll('nav button').forEach((b,j)=>{b.classList.toggle('active',j===i+1);if(j===i+1)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});try{root.visible=false;let models=await loadSystem(i);if(token!==version)return;dimming.clear();for(const m of meshes){m.material.dispose();if(m.userData.guide)m.geometry.dispose();}root.clear();meshes=[];models.forEach(({model,f})=>{let clone=model.clone(true);clone.position.y+=.07;clone.position.z-=.092;clone.traverse(m=>{if(!m.isMesh)return;const name=modelName(m);const special=i===1&&f==='digestive'?(name==='FJ2571'?5:['FJ2770','FJ2814'].includes(name)?0:undefined):undefined;const item=special!=null?special:i===0&&f==='joints'?(Object.hasOwn(ribCartilage,name)?0:undefined):i===4&&insideKidney(name)?0:studyIds[i]?.get(name);if(item==null){m.visible=false;return}m.userData.family=f;m.userData.item=item;const source=Array.isArray(m.material)?m.material[0]:m.material;m.material=new T.MeshStandardMaterial({map:source?.map??null,vertexColors:!!m.geometry.getAttribute('color'),roughness:source?.roughness??.65,metalness:0,side:T.FrontSide});meshes.push(m)});root.add(clone)});addContinuity(i);root.visible=true;root.updateMatrixWorld(true);anchors=i<0?[]:systems[i].items.map((o,j)=>{let b=boxFor(j);if(!b.isEmpty())return b.getCenter(v(0,0,0));if(i===1&&j===5){let c=boxFor(4);return v(c.getCenter(v(0,0,0)).x,c.min.y-.025,c.getCenter(v(0,0,0)).z)}return v(0,1.55,.08)});paint();if(i<0)meshes.filter(m=>m.parent&&m.userData.item===-1).forEach(m=>{m.material.opacity=.8;m.material.depthWrite=true});overview();labels();$('status').textContent='드래그: 회전 · 휠 또는 두 손가락: 확대';window.atlasReady=true}catch(e){if(token===version)$('status').textContent='모델 로딩 실패: '+e.message;console.error(e)}}
+async function switchSystem(i){let token=++version;closeStomach();sys=i;selected=-1;selectedMesh=null;detailView=false;goal=null;setOutlineMode();panel();$('labels').replaceChildren();labels();$('status').textContent='3D 모형을 불러오는 중…';document.querySelectorAll('nav button').forEach((b,j)=>{b.classList.toggle('active',j===i+1);if(j===i+1)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});try{root.visible=false;let models=await loadSystem(i);if(token!==version)return;dimming.clear();for(const m of meshes){m.material.dispose();if(m.userData.guide)m.geometry.dispose();}root.clear();meshes=[];models.forEach(({model,f})=>{let clone=model.clone(true);clone.position.y+=.07;clone.position.z-=.092;clone.traverse(m=>{if(!m.isMesh)return;const name=modelName(m);const special=i===1&&f==='digestive'?(name==='FJ2571'?5:['FJ2770','FJ2814'].includes(name)?0:undefined):undefined;const item=special!=null?special:i===0&&f==='joints'?(Object.hasOwn(ribCartilage,name)?0:undefined):i===4&&insideKidney(name)?0:studyIds[i]?.get(name);if(item==null){m.visible=false;return}m.userData.family=f;m.userData.item=item;const source=Array.isArray(m.material)?m.material[0]:m.material;m.material=new T.MeshStandardMaterial({map:source?.map??null,vertexColors:!!m.geometry.getAttribute('color'),roughness:source?.roughness??.65,metalness:0,side:T.FrontSide});meshes.push(m)});root.add(clone)});addContinuity(i);root.visible=true;root.updateMatrixWorld(true);anchors=i<0?[]:systems[i].items.map((o,j)=>{let b=boxFor(j);if(!b.isEmpty())return b.getCenter(v(0,0,0));if(i===1&&j===5){let c=boxFor(4);return v(c.getCenter(v(0,0,0)).x,c.min.y-.025,c.getCenter(v(0,0,0)).z)}return v(0,1.55,.08)});paint();if(i<0)meshes.filter(m=>m.parent&&m.userData.item===-1).forEach(m=>{m.material.opacity=.8;m.material.depthWrite=true});overview();labels();$('status').textContent='드래그: 회전 · 휠 또는 두 손가락: 확대';window.atlasReady=true}catch(e){if(token===version)$('status').textContent='모델 로딩 실패: '+e.message;console.error(e)}}
 $('nav').innerHTML='<button data-i="-1" aria-label="홈: 우리 몸 탐구실"><span class="home-full">우리 몸 탐구실</span><span class="home-short">홈</span></button>'+systems.map((s,i)=>`<button data-i="${i}" aria-label="${s.name}"><span class="name-full">${s.name}</span><span class="name-short">${s.name.replace('기관','')}</span></button>`).join('');$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>switchSystem(+b.dataset.i));$('reset').onclick=()=>selected<0?overview():focus(selected,selectedMesh);controls.addEventListener('start',()=>goal=null);
 let down;renderer.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>7||sys<0)return;let r=renderer.domElement.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),camera);let hit=ray.intersectObjects(meshes.filter(m=>m.visible&&m.userData.item>=0&&(sys!==1||selected>=6||m.userData.item<6)),false)[0];if(hit&&root.visible)focus(hit.object.userData.item,sys===0||sys===2?hit.object:null)});
-new ResizeObserver(()=>{let w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(!root.visible)return;if(selected<0)overview();else focus(selected,selectedMesh)}).observe(stage);cameraTo(v(0,.86,0),3.4,true);function frame(){requestAnimationFrame(frame);if(goal){camera.position.lerp(goal.p,.085);controls.target.lerp(goal.target,.085);if(camera.position.distanceTo(goal.p)<.001&&controls.target.distanceTo(goal.target)<.001)goal=null}fadeOrgans();controls.update();renderer.render(scene,camera);}frame();switchSystem(-1);
+new ResizeObserver(()=>{let w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(!root.visible)return;if(selected<0)overview();else focus(selected,selectedMesh)}).observe(stage);cameraTo(v(0,.86,0),3.4,true);function frame(){requestAnimationFrame(frame);if(goal){camera.position.lerp(goal.p,.085);controls.target.lerp(goal.target,.085);if(camera.position.distanceTo(goal.p)<.001&&controls.target.distanceTo(goal.target)<.001)goal=null}fadeOrgans();stepStomach(performance.now());controls.update();renderer.render(scene,camera);}frame();switchSystem(-1);
