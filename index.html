@@ -1,10 +1,204 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>우리 몸 탐구실</title><link rel="stylesheet" href="layout.css?v=17">
-<main id="explorer" data-home="true">
-<nav id="nav" aria-label="기관계 탐색"></nav>
-<div id="stageShell">
-<section id="stage" aria-label="회전할 수 있는 인체 모형"><button id="reset">정면 보기</button><div id="status" role="status">3D 모형을 불러오는 중…</div></section>
-<div id="labels" aria-label="기관 선택"></div>
-</div>
-<article id="info" aria-label="기관 설명"></article>
-<footer><a href="model-credits.html">3D 모형 및 사진 출처</a></footer>
-</main><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><script type="module" src="app.js?v=classroom-stomach-17"></script><script>setTimeout(()=>{if(!window.atlasReady)document.getElementById('status').textContent='3D 라이브러리 연결을 확인해 주세요. 인터넷 연결 및 HTTP 서버가 필요합니다.'},15000)</script></html>
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>우리 몸 탐구실 — C3 prototype V5</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#282b29;color:#f5f3ee;font:16px/1.65 system-ui,sans-serif}#launch{max-width:680px;padding:48px 30px;margin:8vh auto}h1{font-size:32px;line-height:1.2;letter-spacing:-.04em;margin:0 0 20px}p{color:#d5d9d4}button,label.pick{display:inline-block;font:inherit;padding:9px 14px;border:1px solid #89928a;background:transparent;color:inherit;cursor:pointer;margin:4px 6px 4px 0}button:focus-visible,label:focus-within{outline:2px solid #d5e34b;outline-offset:3px}#status{white-space:pre-wrap}#preview{position:fixed;inset:0;width:100%;height:100%;border:0;background:#282b29}input[type=file]{max-width:100%;font:inherit}small{color:#bcc4bd}a{color:#d5e34b}[hidden]{display:none!important}
+</style></head><body>
+<section id="launch"><h1>우리 몸 탐구실<br>C3 프로토타입 V5</h1><p id="status" role="status">공개 저장소에서 기존 탐색 화면을 불러오는 중입니다.</p><div id="fallback" hidden><button id="retry">다시 불러오기</button><p>또는 GitHub에서 내려받은 원본 <b>2d 폴더</b>를 선택하세요. 원본 index.html과 WebP 이미지를 사용해 로컬에서도 비교할 수 있습니다.</p><input id="folder" type="file" webkitdirectory multiple aria-label="원본 2d 폴더 선택"><p><a href="https://github.com/leafyellow42/body_51sci" target="_blank" rel="noopener">원본 저장소</a></p></div><small>원본 사이트를 수정하거나 업로드하지 않습니다. 웹폰트에는 인터넷 연결이 필요합니다.</small></section>
+<iframe id="preview" title="우리 몸 탐구실 리디자인 미리보기" hidden></iframe>
+<script>
+const ROOT='https://raw.githubusercontent.com/leafyellow42/body_51sci/main/2d/';
+const PAGE='https://leafyellow42.github.io/body_51sci/2d/';
+const CSS=`
+#motion-controls{position:absolute;left:12px;bottom:12%;z-index:8;display:flex;flex-direction:column;align-items:flex-start;gap:10px}#motion-play{border:1px solid var(--paper);padding:9px 15px;font-weight:600;background:var(--obs);color:var(--paper)}#motion-play[aria-pressed=true]{background:var(--lime);color:var(--ink);border-color:var(--lime)}#motion-legend{background:var(--paper);color:var(--ink);padding:10px 12px;opacity:0;transform:translateY(14px);visibility:hidden;transition:opacity .16s,transform .24s,visibility .24s;font-size:13px}#motion-legend.on{opacity:1;transform:none;visibility:visible}#motion-legend div{display:flex;align-items:center;gap:7px}#motion-legend i{display:inline-block;width:10px;height:10px;border-radius:50%}#motion-phase{position:absolute;bottom:5px;left:25%;right:25%;text-align:center;pointer-events:none;font-size:14px;z-index:7;background:var(--obs)}#motion-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}#lines,.column{z-index:2}#arm-model{position:absolute;inset:0;width:100%;height:100%;background:var(--obs);z-index:4;opacity:0;transition:opacity .3s;pointer-events:none}#arm-model.on{opacity:1;pointer-events:auto}#motion-overlay{cursor:default}#motion-play{touch-action:manipulation}#motion-phase[hidden]{display:none!important}main[data-mode=detail] #motion-controls,main[data-mode=detail] #motion-phase{display:none} @media(prefers-reduced-motion:reduce){#arm-model,#motion-legend{transition:none}}
+
+@font-face{font-family:Paperlogy;src:url('https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy-7Bold.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
+:root{--obs:#282B29;--paper:#F5F3EE;--ink:#222523;--lime:#D5E34B;--muted:#B5BDB5;--line:#929A94;--heading:Paperlogy,'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;--body:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color-scheme:dark}
+html{background:var(--obs);margin:0;width:100%;height:100%}
+body{margin:0;width:100%;max-width:none;background:var(--obs);color:var(--paper);font:400 16px/1.6 var(--body);--teal:var(--lime);--line:#929a94;word-break:keep-all}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);width:100%;height:100dvh;min-height:0;padding:0;align-items:stretch;gap:0;overflow:hidden}
+figure{margin:0;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0;padding:clamp(15px,2.15vw,32px) clamp(10px,1.6vw,25px) 12px;gap:4px}
+#tools{justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:4px;min-height:44px;z-index:5}
+button{font-family:var(--body);border:none;border-radius:0;background:transparent;color:inherit;box-shadow:none;min-height:44px;touch-action:manipulation;cursor:pointer;transition:color .12s ease}
+button:hover,button[aria-pressed=true]{color:var(--lime);background:transparent;border-color:transparent}
+button:focus-visible,canvas:focus-visible,summary:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+#tools #toggle{display:flex;align-items:center;gap:10px;padding:0;background:transparent;border:0;color:var(--paper);font:700 clamp(23px,2.65vw,38px)/1.25 var(--heading);letter-spacing:-.045em;white-space:nowrap}
+#toggle:after{content:'';width:9px;height:9px;border-right:2px solid var(--lime);border-bottom:2px solid var(--lime);transform:rotate(45deg);margin:0 3px 5px 0}
+#toggle[aria-expanded=true]:after{content:'';transform:rotate(225deg);margin:5px 3px 0 0}
+.controls{display:flex;align-items:center;gap:0;flex:none}
+#tools .controls button{display:grid;place-items:center;width:44px;min-width:44px;padding:0;min-height:44px;font-size:27px;font-weight:400;color:var(--paper)}
+#tools .controls button:hover{color:var(--lime)}
+#tools .controls #home{font-size:0}#home svg{width:23px;height:23px;display:block}
+#scale{font:500 clamp(12px,1.25vw,16px)/1 var(--body);font-variant-numeric:tabular-nums;color:var(--paper);width:47px;min-width:47px;text-align:center}
+#picker{position:relative;z-index:6;min-width:0}
+#systems{display:flex;flex-direction:column;position:absolute;left:0;top:calc(100% + 10px);background:#333834;border:1px solid #616a62;border-radius:0;box-shadow:none;width:max(174px,100%);max-height:65dvh;overflow:auto;padding:6px 0;gap:0}
+#systems button{font:500 18px/1.4 var(--body);color:var(--paper);padding:8px 15px;display:flex;gap:0;align-items:center;text-align:left;border:0;border-radius:0;min-height:44px}
+#systems button:before{display:none}#systems button:hover,#systems button[aria-pressed=true]{color:var(--lime);background:transparent}#systems button[aria-pressed=true]{font-weight:700}
+#stage{height:auto;min-height:0;width:100%;overflow:hidden;isolation:isolate}
+canvas,#lines{position:absolute;inset:0;display:block;width:100%;height:100%}#lines{pointer-events:none}
+.column{position:absolute;right:0;top:47%;transform:translateY(-50%);width:clamp(80px,9vw,116px);gap:5px;display:grid}
+.column.left{left:0;right:auto;top:52%}
+.column strong{color:var(--muted);font:500 clamp(12px,1.12vw,15px)/1.45 var(--body);text-align:center;margin-bottom:2px}#right>strong{display:none}
+.column button{background:transparent!important;border:0!important;border-radius:0;box-shadow:none;padding:4px 0;min-height:44px;min-width:0;font:400 clamp(14px,1.45vw,19px)/1.35 var(--body);text-align:center;color:var(--paper);letter-spacing:-.035em;white-space:nowrap;outline-offset:-2px}
+.column button[aria-pressed=true]{font-weight:700;color:var(--lime)}
+.column button:hover{color:var(--lime)}
+.column button.out{color:var(--muted);text-decoration:underline dotted;text-underline-offset:5px}.column button.out[aria-pressed=true]{color:var(--lime)}
+#lines g path:first-child:not(:last-child){stroke:var(--obs);opacity:.78;stroke-width:3.6}
+#lines g path:nth-child(2){stroke:var(--line);stroke-width:1}
+#lines g circle{fill:var(--line);stroke:var(--obs);stroke-width:1;r:2.1px}
+#lines g.active path:nth-child(2){stroke:var(--lime);stroke-width:2.2}
+#lines g.active circle{fill:var(--lime);r:3.7px}
+#caption-area{position:relative;min-width:0;padding:3px 0 0;display:flex;flex-direction:column;gap:2px}
+figcaption#note{margin:0;text-align:left;color:#c3cac3;font:400 clamp(11px,1.05vw,13px)/1.55 var(--body);min-height:0;padding:0}
+footer#sources{position:static;margin:0;padding:0;border:0;color:#c3cac3;font:400 11px/1.5 var(--body)}
+#sources summary{cursor:pointer;display:inline-block;color:#c3cac3;text-decoration:underline;text-underline-offset:3px;min-height:24px;padding-top:4px;list-style:none}
+#sources summary::-webkit-details-marker{display:none}#sources details[open]{position:absolute;bottom:0;left:0;right:0;z-index:10;background:#333834;border:1px solid #616a62;max-height:55dvh;overflow:auto;padding:14px 18px;box-shadow:none}#sources details[open] summary{color:var(--lime);position:sticky;top:0;background:#333834;width:100%}#sources p{font:400 13px/1.7 var(--body);margin:12px 0;color:var(--paper)}#sources a{color:var(--lime)}
+aside{border:0;border-radius:clamp(55px,8.6vw,138px) 0 0 0;background:var(--paper);color:var(--ink);color-scheme:light;min-width:0;min-height:0;padding:clamp(36px,5.05vw,76px) clamp(24px,3.55vw,56px) clamp(25px,3.2vw,50px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-color:#b6b9b1 transparent;scrollbar-width:thin}
+aside:focus-visible{outline:2px solid #737b6f;outline-offset:-4px}#chapter,#pager,#page,#help{display:none!important}article{display:block;min-width:0;margin:0}h2#name{font:700 clamp(34px,4.35vw,60px)/1.2 var(--heading);letter-spacing:-.052em;color:var(--ink);margin:0 0 clamp(17px,2.1vw,30px);overflow-wrap:anywhere;word-break:keep-all}p#text{font:400 clamp(18px,1.953125vw,30px)/1.68 var(--body);letter-spacing:-.022em;color:var(--ink);margin:0;overflow-wrap:break-word;white-space:pre-line}
+@media (max-width:1150px){#tools .controls button{min-width:39px;width:39px}#scale{width:42px;min-width:42px}.column{width:clamp(80px,9vw,104px)}}
+@media(max-height:650px) and (orientation:landscape){figure{padding-top:8px;padding-bottom:5px}.column{gap:1px}.column button{min-height:36px}.column strong{font-size:11px}aside{padding-top:32px}}
+@media(max-width:720px) and (orientation:portrait){main{height:auto;min-height:100dvh;display:grid;grid-template-columns:1fr;grid-template-rows:auto auto;overflow:visible}figure{grid-template-rows:auto clamp(400px,62svh,650px) auto;padding:12px 12px 8px}aside{border-radius:54px 0 0 0;min-height:40vh;overflow:visible;padding:30px 25px 40px}#tools #toggle{font-size:25px}h2#name{font-size:39px}p#text{font-size:20px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+
+/* V2: consistent labels, explicit overview and a shared entrance. */
+.column button.out,.column button.out:not([aria-pressed=true]){color:var(--paper);opacity:1;text-decoration:none!important;border:0!important}
+.column button.out[aria-pressed=true],.column button.out:hover{color:var(--lime);text-decoration:none!important}
+#tools #nav-group{display:flex;align-items:center;gap:10px;min-width:0}
+#tools #back-hub{display:flex;align-items:center;gap:5px;padding:0 5px 0 0;min-width:44px;color:var(--paper);font:500 14px/1 var(--body);white-space:nowrap}
+#back-hub svg{width:17px;height:17px;flex:none}#tools #back-hub:hover{color:var(--lime)}
+#tools #toggle{font-size:clamp(20px,2.4vw,34px)}
+#tools .controls #home{width:auto;min-width:64px;padding:0 4px;font:500 clamp(12px,1.12vw,15px)/1.2 var(--body);white-space:nowrap;display:flex;gap:4px;align-items:center;justify-content:center}
+#tools .controls #home svg{width:17px;height:17px}
+#tools .controls #home[aria-pressed=true]{color:var(--lime)}
+#hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:100dvh;height:100dvh;background:var(--obs);overflow:hidden;word-break:keep-all}
+#hub-intro{position:relative;min-width:0;overflow:hidden;padding:clamp(28px,4.6vw,72px);display:flex;flex-direction:column;align-items:flex-start;isolation:isolate}
+#hub-intro h1{position:relative;z-index:1;margin:0;font:700 clamp(40px,6.6vw,100px)/1.12 var(--heading);letter-spacing:-.065em;color:var(--paper)}
+#hub-intro p{position:relative;z-index:1;margin:18px 0 0;font:400 clamp(15px,1.6vw,23px)/1.5 var(--body);color:#d9ded5}
+#hub-intro img{position:absolute;z-index:-1;right:7%;bottom:0;width:69%;height:70%;object-fit:contain;object-position:bottom center;opacity:.78;pointer-events:none}
+#hub-menu{border-radius:clamp(55px,8.6vw,138px) 0 0 0;background:var(--paper);color:var(--ink);padding:clamp(30px,4.4vw,68px) clamp(23px,4.2vw,65px);overflow-y:auto;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:0;color-scheme:light}
+#hub-menu h2{font:700 clamp(18px,2vw,29px)/1.3 var(--heading);color:var(--ink);letter-spacing:-.04em;margin:0 0 clamp(12px,2vw,28px)}
+#hub-menu nav{display:flex;flex-direction:column}
+#hub-menu .hub-link{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;width:100%;border:0;border-bottom:1px solid #bbbdb2;border-radius:0;background:none;color:var(--ink);padding:clamp(10px,1.6vh,20px) 0;gap:0 15px;min-height:58px}
+#hub-menu .hub-link:last-child{border-bottom:0}
+#hub-menu .hub-link strong{font:700 clamp(25px,3.2vw,47px)/1.2 var(--heading);letter-spacing:-.055em;grid-column:1}
+#hub-menu .hub-link small{font:400 clamp(13px,1.28vw,18px)/1.55 var(--body);color:#50564f;grid-column:1;margin-top:3px}
+#hub-menu .hub-link svg{width:30px;height:30px;grid-column:2;grid-row:1/3;stroke:currentColor;transition:transform .15s ease}
+#hub-menu .hub-link:hover,#hub-menu .hub-link:focus-visible{color:var(--ink);background:transparent;outline:none}
+#hub-menu .hub-link:hover strong,#hub-menu .hub-link:focus-visible strong{text-decoration:underline;text-decoration-color:#778400;text-underline-offset:5px;text-decoration-thickness:2px}
+#hub-menu .hub-link:hover svg,#hub-menu .hub-link:focus-visible svg{transform:translateX(4px)}
+@media(max-width:1050px){#tools #nav-group{gap:3px}#tools #back-hub{font-size:12px;min-width:37px}#tools .controls #home{min-width:60px}#tools .controls button{min-width:32px;width:32px}#scale{min-width:37px;width:37px}#tools #toggle{gap:5px}}
+@media(max-width:720px) and (orientation:portrait){#hub{height:auto;grid-template-columns:1fr;grid-template-rows: minmax(280px,43svh) auto}#hub-intro{padding:28px}#hub-intro img{height:90%;width:50%;right:0}#hub-menu{border-radius:54px 0 0 0;padding:30px 25px 38px}#hub-menu .hub-link strong{font-size:30px}}
+@media(max-height:600px) and (orientation:landscape){#hub-menu{justify-content:flex-start;padding-top:24px;padding-bottom:20px}#hub-menu .hub-link{min-height:48px;padding:8px 0}#hub-menu h2{margin-bottom:6px}}
+
+
+/* V5: full-stage overview, then a coordinated C3 reveal. */
+main{position:relative;display:block;min-height:0;height:100dvh;overflow:hidden}
+main>figure{width:100%;height:100%;transition:width 430ms cubic-bezier(.22,.75,.22,1);}
+main[data-mode="detail"]>figure{width:50%}
+main>figure>#stage{width:100%;max-width:960px;justify-self:center}
+main>aside{position:absolute;top:0;right:0;bottom:0;width:50%;height:100%;transform:translateY(101%);visibility:hidden;pointer-events:none;transition:transform 430ms cubic-bezier(.22,.75,.22,1),visibility 0s linear 430ms}
+main[data-mode="detail"]>aside{transform:translateY(0);visibility:visible;pointer-events:auto;transition:transform 430ms cubic-bezier(.22,.75,.22,1),visibility 0s}
+main:not([data-mode="detail"]) #tools .controls #home{color:var(--paper)}
+#hub{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));isolation:isolate}
+#hub-intro{position:static;overflow:visible;isolation:auto;padding:clamp(28px,4vw,64px)}
+#hub-intro h1,#hub-intro p{max-width:34vw}
+#hub-intro img{position:absolute;z-index:-1;inset:auto;left:50%;bottom:2%;transform:translateX(-50%);width:35%;height:83%;opacity:.72;object-fit:contain}
+#hub-menu{background:transparent;color:var(--paper);border-radius:0;color-scheme:dark;padding-left:clamp(120px,18vw,300px);padding-right:clamp(24px,4vw,64px)}
+#hub-menu h2{color:var(--paper);font-size:clamp(16px,1.5vw,24px)}
+#hub-menu .hub-link{color:var(--paper);border-bottom-color:#555c56}
+#hub-menu .hub-link strong{font-size:clamp(23px,2.6vw,40px)}
+#hub-menu .hub-link small{color:#c3cac3}
+#hub-menu .hub-link:hover,#hub-menu .hub-link:focus-visible{color:var(--lime)}
+#hub-menu .hub-link:hover strong,#hub-menu .hub-link:focus-visible strong{text-decoration:none}
+@media(max-width:720px) and (orientation:portrait){
+ main{height:auto;min-height:100dvh;overflow:visible}main>figure,main[data-mode="detail"]>figure{width:100%;height:auto;transition:none}main:not([data-mode="detail"])>figure{min-height:100dvh;grid-template-rows:auto minmax(400px,1fr) auto}main>aside{position:relative;width:100%;height:auto;min-height:0;display:none;transform:none;visibility:hidden}main[data-mode="detail"]>aside{display:block;visibility:visible;transform:none;animation:portrait-reveal 350ms ease-out}#hub{grid-template-columns:1fr;grid-template-rows:minmax(290px,45svh) auto;height:auto}#hub-intro h1,#hub-intro p{max-width:57vw}#hub-intro img{left:auto;right:5%;top:8px;bottom:auto;transform:none;width:43%;height:43svh}#hub-menu{padding:20px 28px 40px}}
+@keyframes portrait-reveal{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){main>figure,main>aside{transition:none!important;animation:none!important}}
+
+`;
+function rewrite(source, assets){
+ const doc=new DOMParser().parseFromString(source,'text/html');
+ const must=['stage','picture','lines','systemName','toggle','systems','name','text','right','left','note','sources','home','prev','next'];
+ if(must.some(id=>!doc.getElementById(id)))throw Error('원본 파일 구조가 예상과 다릅니다. 기존 2d/index.html을 선택하세요.');
+ const script=[...doc.scripts].find(s=>s.textContent.includes('function draw()')&&s.textContent.includes('function load(k)'));
+ if(!script)throw Error('원본 탐색 스크립트를 찾지 못했습니다.');
+ let js=script.textContent;
+ const target="im.src=k+'.webp'";
+ if(!js.includes(target))throw Error('원본 이미지 경로 규칙이 변경되었습니다.');
+ const map=JSON.stringify(assets||{});
+ js=js.replace(target,`{const localAssets=${map}; if(localAssets[k+'.webp']){im.src=localAssets[k+'.webp']}else{im.crossOrigin='anonymous';im.src=${JSON.stringify(ROOT)}+k+'.webp'}}`);
+ // Draw the active state on the original SVG paths without changing the coordinates or line geometry.
+ js=js.replace("'<g data-target=\"'+j+'\">'","'<g data-target=\"'+j+'\" class=\"'+(active?'active':'')+'\">'");
+ // The original string contains its next path in the same literal; use an exact partial replacement.
+ js=js.replace("<g data-target=\"'+j+'\"><path", "<g data-target=\"'+j+'\" class=\"'+(active?'active':'')+'\"><path");
+
+ // V2: a real unselected state. Keep all coordinate data and the original navigation engine.
+ const change=(from,to)=>{if(!js.includes(from))throw Error('원본 탐색 코드가 변경되었습니다: '+from.slice(0,70));js=js.replace(from,to)};
+ change('selected=[0,2,0,3,0][n]','selected=-1');
+ change('sys=3,selected=3','sys=3,selected=-1');
+ change('function home(){focusMode=false;move(center[sys][0],center[sys][1],1)}','function home(){selected=-1;focusMode=false;describe();move(center[sys][0],center[sys][1],1)}');
+ change('selected=i;focusMode=true;describe()','if(selected===i){home();return}selected=i;focusMode=true;describe()');
+ change('concat(i===5?[]:[i])','concat(i<0||i===5?[]:[i])');
+ change("layer('boneHD',0,i===0?1:.79);layer('muscleHD',1,i===1?.96:.61)","layer('boneHD',0,i<0||i===0?1:.79);layer('muscleHD',1,i<0||i===1?.96:.61)");
+ change("layer('veinHD',1,i===1?1:.67);layer('heart',0,i===0?1:.6)","layer('veinHD',1,i<0||i===1?1:.67);layer('heart',0,i<0||i===0?1:.6)");
+ change("layer('outer',3,i===3?1:.145)","layer('outer',3,i<0?.65:i===3?1:.145)");
+ change("layer('larynx',-1,i===3?0:.22);layer('trachea',1,i===1?1:i===3?.015:.16);layer('main',2,i===2?1:i===3?.015:.14);layer('nose',0,i===0?1:.92)","layer('larynx',-1,i<0?.75:i===3?0:.22);layer('trachea',1,i<0||i===1?1:i===3?.015:.16);layer('main',2,i<0||i===2?1:i===3?.015:.14);layer('nose',0,i<0||i===0?1:.92)");
+ change('layer(k,j,j===i?1:j===1?.86:.47)','layer(k,j,i<0||j===i?1:j===1?.86:.47)');
+ const overviews=[
+ '운동기관은 몸을 지탱하고 움직이게 한다. 뼈는 몸을 받치고 몸속 기관을 보호하며, 근육은 뼈를 당겨 움직임을 만든다. 뼈와 근육은 함께 작용한다.',
+ '소화기관은 음식물을 잘게 분해하여 몸에 필요한 영양소를 흡수한다. 음식물은 입, 식도, 위, 작은창자, 큰창자를 거쳐 이동한다. 간, 쓸개, 이자도 소화를 돕는다.',
+ '순환기관은 혈액을 온몸으로 보내 산소와 영양소를 전달하고 노폐물 등을 운반한다. 심장과 혈관이 함께 작용하여 혈액이 몸속을 순환한다.',
+ '호흡기관은 몸 밖의 공기를 받아들이고 내보내며 산소와 이산화 탄소를 교환한다. 공기는 코와 숨관, 숨관가지를 거쳐 폐로 이동한다.',
+ '배설기관은 혈액 속 노폐물과 여분의 물을 제거하는 일을 한다. 콩팥에서 만들어진 오줌은 오줌관을 거쳐 방광에 모인 뒤 몸 밖으로 나간다.'
+ ];
+ change("$('name').textContent=list[i][0]+", "$('name').textContent=i<0?title+'기관':list[i][0]+");
+ change("$('text').textContent=list[i][1]", "$('text').textContent=i<0?"+JSON.stringify(overviews)+"[sys]:list[i][1]");
+ change("$('help').textContent='이름이나 그림을 누르면 해당 부위가 확대된다. 그림을 끌어 옮길 수 있다. 점선 테두리는 화면 밖의 기관이다.'", "$('home').setAttribute('aria-pressed',i<0);$('help').textContent='기관을 선택하면 확대된다. 전체 보기를 누르면 선택이 해제된다.'");
+ change('w=stage.clientWidth;h=stage.clientHeight','if(!stage.clientWidth||!stage.clientHeight)return;w=stage.clientWidth;h=stage.clientHeight');
+
+ // V5: switch the layout when selection changes. The original ResizeObserver
+ // reprojects the anatomy and leader lines during the width transition.
+ change('function describe(){',`function describe(){
+ const root=document.querySelector('main'),detail=selected>=0,aside=root.querySelector('aside');
+ root.dataset.mode=detail?'detail':'overview';aside.inert=!detail;aside.setAttribute('aria-hidden',String(!detail));
+ `);
+ change("left=sys===1?$('left').offsetWidth+7:4;right=w-$('right').offsetWidth-7;mid=(left+right)/2", "left=selected<0?Math.max($('left').offsetWidth,$('right').offsetWidth)+7:sys===1?$('left').offsetWidth+7:4;right=w-$('right').offsetWidth-7;mid=(left+right)/2");
+
+ js=js.replace('ct.globalAlpha=opacity;ct.drawImage(im,X,Y,W,H);ct.globalAlpha=1', 'ct.globalAlpha=opacity;const pulse=k==="heart"?(window.c3HeartScale?.()||1):1;ct.drawImage(im,X+W*(1-pulse)/2,Y+H*(1-pulse)/2,W*pulse,H*pulse);ct.globalAlpha=1');
+ // V5: the original navigation engine must never bind or reset the motion button.
+ js=js.replaceAll("stage.querySelectorAll('button')", "stage.querySelectorAll('button[data-id]')");
+ // Maintain the original engine, including hidden legacy DOM references.
+ script.textContent=js;
+ const toggle=doc.getElementById('toggle'); [...toggle.childNodes].filter(n=>n.nodeType===3).forEach(n=>n.remove());
+ const home=doc.getElementById('home');home.setAttribute('aria-label','원위치');home.title='원위치';home.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 2 7M4 4v6h6"/></svg>';
+
+ home.setAttribute('aria-label','전체 보기: 기관 선택 해제 및 배율 초기화');home.title='전체 보기';home.insertAdjacentText('beforeend','전체 보기');
+ const picker=doc.getElementById('picker'),navGroup=doc.createElement('div');navGroup.id='nav-group';picker.before(navGroup);navGroup.append(picker);
+ const back=doc.createElement('button');back.id='back-hub';back.type='button';back.setAttribute('aria-label','우리 몸 탐구실 홈으로 돌아가기');back.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg>홈';navGroup.prepend(back);
+ const hub=doc.createElement('section');hub.id='hub';hub.setAttribute('aria-label','우리 몸 탐구실 홈');
+ const overviewTitles=['운동기관','소화기관','순환기관','호흡기관','배설기관'];
+ const questions=['뼈와 근육의 움직임','음식물이 지나는 길','혈액이 도는 길','공기가 지나는 길','오줌이 이동하는 길'];
+ const arrow='<svg viewBox="0 0 24 24" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg>';
+ hub.innerHTML='<div id="hub-intro"><h1 tabindex="-1">우리 몸<br>탐구실</h1><p>5학년 과학 · 우리 몸의 구조와 기능</p><img alt="" aria-hidden="true"></div><div id="hub-menu"><h2>탐구할 기관계 선택</h2><nav aria-label="기관계 선택">'+overviewTitles.map((n,i)=>'<button type="button" class="hub-link" data-entry="'+i+'"><strong>'+n+'</strong><small>'+questions[i]+'</small>'+arrow+'</button>').join('')+'</nav></div>';
+ const hero=hub.querySelector('img');hero.src=(assets||{})['body.webp']||ROOT+'body.webp';
+ doc.querySelector('main').before(hub);
+
+ const note=doc.getElementById('note'),footer=doc.getElementById('sources'),wrap=doc.createElement('div');wrap.id='caption-area';note.before(wrap);wrap.append(note,footer);
+ const link=doc.createElement('link');link.rel='stylesheet';link.href='https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap';doc.head.append(link);
+ const style=doc.createElement('style');style.textContent=CSS;doc.head.append(style);
+ const title=doc.querySelector('title');if(title)title.textContent='우리 몸 탐구실 — C3 V5';
+ // Keep source links accessible without navigating the preview itself.
+ footer.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
+ // Derive active SVG state from the existing aria-pressed state as a version-tolerant fallback.
+ const addon=doc.createElement('script');addon.textContent=`(function(){const lines=document.getElementById('lines'),stage=document.getElementById('stage');const sync=()=>{lines.querySelectorAll('[data-target]').forEach(g=>{const el=stage.querySelector('button[data-id="'+g.dataset.target+'"]');g.classList.toggle('active',el?.getAttribute('aria-pressed')==='true')})};new MutationObserver(sync).observe(lines,{childList:true});sync();if(document.fonts){document.fonts.ready.then(()=>{if(typeof measure==='function')measure()})}const hub=document.getElementById('hub'),main=document.querySelector('main'),back=document.getElementById('back-hub');function showHub(focus=true){cancelAnimationFrame(anim);expand(false);main.hidden=true;hub.hidden=false;if(focus)hub.querySelector('h1').focus({preventScroll:true})}function enter(n){hub.hidden=true;main.hidden=false;system(n);requestAnimationFrame(()=>{measure();document.getElementById('toggle').focus({preventScroll:true})})}hub.querySelectorAll('[data-entry]').forEach(el=>el.addEventListener('click',()=>enter(Number(el.dataset.entry))));back.addEventListener('click',()=>showHub());const hero=hub.querySelector('img');hero.addEventListener('error',()=>{hero.hidden=true});showHub(false)})();`;doc.body.append(addon);
+ const motion=doc.createElement('script');motion.textContent="(function(){\nconst stage=document.getElementById('stage'),main=document.querySelector('main');\nconst overlay=document.createElement('canvas');overlay.id='motion-overlay';stage.append(overlay);const c=overlay.getContext('2d');\nconst controls=document.createElement('div');controls.id='motion-controls';controls.innerHTML='<div id=\"motion-legend\" aria-hidden=\"true\"></div><button id=\"motion-play\" type=\"button\" aria-pressed=\"false\">▷ 애니메이션</button>';stage.append(controls);\nconst phase=document.createElement('div');phase.id='motion-phase';phase.hidden=true;stage.append(phase);\nconst arm=document.createElementNS('http://www.w3.org/2000/svg','svg');arm.id='arm-model';arm.setAttribute('viewBox','0 0 600 400');arm.innerHTML='<path d=\"M276 60L292 205\" stroke=\"#E0D7BD\" stroke-width=\"22\" stroke-linecap=\"round\"/><g id=\"arm-lower\"><path d=\"M0 -6L130 -6M0 6L130 6\" stroke=\"#E0D7BD\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M130 -9L151 -12L169 0L151 12L130 9Z\" fill=\"#C8BEA8\"/></g><circle cx=\"292\" cy=\"205\" r=\"13\" fill=\"#D5CBB3\"/><path id=\"arm-back\"/><path id=\"arm-front\"/><g fill=\"#F5F3EE\" font-size=\"17\"><text x=\"420\" y=\"70\">뼈</text><text x=\"420\" y=\"130\">근육</text><text x=\"420\" y=\"210\">관절</text></g><g stroke=\"#929A94\" fill=\"none\"><path d=\"M276 65L410 65M310 125L410 125M292 205L410 205\"/></g>';stage.append(arm);\nconst button=controls.querySelector('button'),legend=controls.firstChild;let running=false,which=-1,start=0,raf=0;\nconst legends=[[['#F2AE94','수축하는 근육'],['#A26760','이완하는 근육']],[['#F7C65E','음식물']],[['#FFC1AD','혈액']],[['#83D9F4','산소'],['#F4A276','이산화 탄소']],[['#F4DA79','오줌']]];\nconst routes={1:[[[0,1.457],[.002,1.36],[.002,1.29],[.015,1.17]],[[.015,1.17],[.065,1.14],[.09,1.10],[.055,1.075],[.015,1.09],[.045,1.12],[.065,1.09],[.025,1.055]],[[.025,1.055],[-.045,1.035],[.065,1.015],[-.055,.99],[.065,.965],[-.05,.94],[.06,.915],[-.075,.89]], [[-.075,.89],[-.105,.94],[-.105,1.04],[-.08,1.065],[.095,1.065],[.105,1.02],[.099,.914],[.06,.86],[0,.82],[0,.742]]],3:[[[ -.006,.77],[-.006,.725],[-.012,.66],[-.011,.569],[.012,.512],[-.045,.48],[-.071,.448],[-.09,.41]],[[ -.006,.77],[-.006,.725],[-.012,.66],[-.011,.569],[.012,.512],[.045,.48],[.071,.448],[.09,.41]]],4:[[[.08,.246],[.055,.225],[.045,.18],[.0284,.138],[.025,.075],[.005,.025],[-.012,.004]],[[-.08,.246],[-.055,.225],[-.045,.18],[-.0284,.138],[-.025,.075],[-.02,.025],[-.012,.004]],[[-.012,.004],[-.012,-.035],[-.012,-.08]]],2:[[[.037,1.219],[.01,1.36],[.01,1.55],[-.025,1.61],[-.04,1.48],[-.035,1.33],[.037,1.219]],[[.037,1.219],[.10,1.34],[.19,1.30],[.23,1.10],[.29,.90],[.26,.88],[.19,1.112],[.12,1.28],[.037,1.219]],[[.037,1.219],[-.10,1.34],[-.19,1.30],[-.23,1.10],[-.29,.90],[-.26,.88],[-.19,1.112],[-.12,1.28],[.037,1.219]],[[.037,1.219],[.025,1.05],[.02,.86],[.10,.70],[.12,.40],[.13,.12],[.10,.08],[.075,.42],[.05,.75],[.06,1.05],[.037,1.219]],[[.037,1.219],[.025,1.05],[.02,.86],[-.10,.70],[-.12,.40],[-.13,.12],[-.10,.08],[-.075,.42],[-.05,.75],[-.06,1.05],[.037,1.219]]]};\nconst clamp01=v=>Math.max(0,Math.min(1,v)),ease=v=>v*v*(3-2*v);\nfunction at(path,q){let ds=path.slice(1).map((p,i)=>Math.hypot(p[0]-path[i][0],p[1]-path[i][1])),d=clamp01(q)*ds.reduce((a,b)=>a+b,0);for(let i=0;i<ds.length;i++){if(d<=ds[i]||i===ds.length-1){let f=clamp01(d/ds[i]);return [path[i][0]+(path[i+1][0]-path[i][0])*f,path[i][1]+(path[i+1][1]-path[i][1])*f]}d-=ds[i]}}\nfunction dot(path,q,color,r,i,alpha=1){if(q<0||q>1)return;let p=at(path,q);c.globalAlpha=alpha;c.fillStyle=color;c.beginPath();c.arc(x(p[0])+Math.sin(i*2.4)*2,y(p[1])+Math.cos(i*3.1)*1.5,r,0,Math.PI*2);c.fill();c.globalAlpha=1}\nfunction armDraw(t){let f=t%4.8/2.4,b=f<1,u=ease(b?f:2-f),a=(80-114*u)*Math.PI/180;arm.querySelector('#arm-lower').setAttribute('transform','translate(292 205) rotate('+(a*180/Math.PI)+')');for(let j=0;j<2;j++){let A=[j?257:294,77],B=[292+(j?-9:28)*Math.cos(a)-(j?9:-13)*Math.sin(a),205+(j?-9:28)*Math.sin(a)+(j?9:-13)*Math.cos(a)],dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l,ww=12+12*(j?1-u:u),P=(k,sign)=>[A[0]+dx*k+nx*ww*sign,A[1]+dy*k+ny*ww*sign].join(' '),el=arm.querySelector(j?'#arm-back':'#arm-front');el.setAttribute('d','M'+A.join(' ')+' C'+P(.27,1)+' '+P(.72,1)+' '+B.join(' ')+' C'+P(.72,-1)+' '+P(.27,-1)+' '+A.join(' ')+' Z');el.setAttribute('fill',(j?!b:b)?'#F2AE94':'#A26760')}phase.textContent=b?'팔을 굽힐 때':'팔을 펼 때'}\nfunction render(now){if(!running)return;try{if(sys!==which||selected>=0||main.hidden){stop();return}if(!Number.isFinite(s)||s<=0||!w||!h){raf=requestAnimationFrame(render);return}let t=(now-start)/1000,r=Math.min(2,devicePixelRatio||1);if(overlay.width!==Math.round(w*r)||overlay.height!==Math.round(h*r)){overlay.width=Math.round(w*r);overlay.height=Math.round(h*r)}c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);c.save();c.beginPath();c.rect(left,0,right-left,h);c.clip();let p=routes[which];\nif(which===0)armDraw(t);\nif(which===3){let v=t%5.8,b=v<2.9,u=v%2.9;phase.textContent=b?'숨을 들이쉴 때':'숨을 내쉴 때';for(let i=0;i<72;i++){let q=(u-(i%36)/36*1.41)/(1.24+(i%5)*.046);if(q>=0&&q<=1)dot(p[i%2],b?ease(q):1-ease(q),b?(i%23===0?'#F4A276':'#83D9F4'):(i%6===0?'#83D9F4':'#F4A276'),1.5+i%5*.35,i,Math.min(1,q*10,(1-q)*10))}}\nif(which===1){let v=t%10.5,ds=[1.7,1.8,2.8,3.15],msg=['입과 식도를 따라 이동한다','위에서 음식물이 섞인다','작은창자를 따라 이동한다','큰창자를 지나 몸 밖으로 나간다'];for(let i=0;i<28;i++){let q=v-i*.032;for(let j=0;j<4;j++){if(q>=0&&q<ds[j]){dot(p[j],q/ds[j],'#F7C65E',[3.4,2.8,1.95,2.4][j],i);if(i===0)phase.textContent=msg[j];break}q-=ds[j]}}}\nif(which===2){let d=.18*t+.018*(1-Math.cos(2*Math.PI*t));phase.textContent='심장 박동에 따라 혈액이 순환한다.';for(let i=0;i<94;i++){let k=i%5;dot(p[k],(i*.173+d/(k===0?.6:1.5))%1,'#FFC1AD',1.5+i%4*.36,i)}draw()}\nif(which===4){let v=t%10,level=v<1.6?0:v<6.6?clamp01((v-1.6)/5):v<7.2?1:v<9.3?1-ease(clamp01((v-7.2)/2.1)):0;phase.textContent=v<1.4?'콩팥에서 오줌이 만들어진다.':v<4?'오줌관을 따라 이동한다.':v<7.2?'방광에 오줌이 모인다.':'몸 밖으로 나간다.';let bx=x(-.012),by=y(.004),rx=.033*s,ry=.027*s;c.save();c.beginPath();c.ellipse(bx,by,rx,ry,0,0,Math.PI*2);c.clip();c.globalAlpha=.65;c.fillStyle='#F4DA79';c.fillRect(bx-rx,by+ry-2*ry*level,2*rx,2*ry*level);c.restore();for(let i=0;i<46;i++){if(i<30&&v<7.1){let u=v-Math.floor(i/2)*.11;if(u>=0){let q=u%1.85/1.85;dot(p[i%2],q,'#F4DA79',2,i,Math.min(1,q*12,(1-q)*12))}}else if(i>=30){let q=(v-7.2-(i-30)*.045)/1.45;dot(p[2],q,'#F4DA79',2,i)}}}\nc.restore();raf=requestAnimationFrame(render)}catch(e){console.error('C3 animation:',e);stop();phase.textContent='애니메이션 오류: '+e.message;phase.hidden=false}}\nfunction stop(){running=false;cancelAnimationFrame(raf);c.clearRect(0,0,overlay.width,overlay.height);arm.classList.remove('on');stage.classList.remove('arm-playing');legend.classList.remove('on');legend.setAttribute('aria-hidden','true');phase.hidden=true;button.textContent='▷ 애니메이션';button.setAttribute('aria-pressed','false');if(which===2)draw();which=-1}\nwindow.c3MotionStop=stop;window.c3HeartScale=()=>running&&which===2?1.025-.075*Math.exp(-Math.pow((((performance.now()-start)/1000)%1-.17)/.10,2)):1;\nbutton.addEventListener('click',event=>{event.stopPropagation();if(running){stop();return}home();which=sys;running=true;start=performance.now();legend.innerHTML='<strong>범례</strong>'+legends[which].map(([color,label])=>'<div><i style=\"background:'+color+'\"></i>'+label+'</div>').join('');legend.classList.add('on');legend.setAttribute('aria-hidden','false');button.textContent='■ 정지';button.setAttribute('aria-pressed','true');phase.hidden=false;arm.classList.toggle('on',which===0);stage.classList.toggle('arm-playing',which===0);raf=requestAnimationFrame(render)});\nnew MutationObserver(()=>{if(running&&(main.hidden||selected>=0||sys!==which))stop()}).observe(main,{attributes:true,attributeFilter:['hidden','data-mode']});document.getElementById('systems').addEventListener('click',stop,true);document.getElementById('back-hub').addEventListener('click',stop,true);\n})();";doc.body.append(motion);
+ return '<!doctype html>\n'+doc.documentElement.outerHTML;
+}
+const frame=document.getElementById('preview'),launch=document.getElementById('launch'),status=document.getElementById('status'),fallback=document.getElementById('fallback');
+function show(source,assets){const html=rewrite(source,assets);frame.srcdoc=html;frame.hidden=false;launch.hidden=true;}
+function error(e){status.textContent='공개 원본을 불러오지 못했습니다. 인터넷 연결 또는 브라우저의 외부 파일 접근 제한을 확인하세요.\n'+e.message;fallback.hidden=false;}
+async function start(){status.textContent='기존 인체 탐색 화면을 불러오는 중입니다.';fallback.hidden=true;let last;for(const url of [ROOT+'index.html',PAGE]){try{const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('HTTP '+r.status);const source=await r.text();const asset=await fetch(ROOT+'outer.webp',{signal:AbortSignal.timeout(12000)});if(!asset.ok)throw Error('인체 이미지 HTTP '+asset.status);await asset.body?.cancel();show(source);return}catch(e){last=e}}error(last||Error('파일을 읽을 수 없습니다.'));}
+document.getElementById('retry').onclick=start;
+document.getElementById('folder').onchange=async e=>{try{const files=[...e.target.files],index=files.find(f=>f.name==='index.html'&&f.webkitRelativePath.split('/').slice(-2,-1)[0]==='2d')||files.find(f=>f.name==='index.html');if(!index)throw Error('index.html을 찾지 못했습니다.');const prefix=index.webkitRelativePath.slice(0,-index.name.length),assets={};for(const f of files)if(f.webkitRelativePath.startsWith(prefix)&&f.name.endsWith('.webp'))assets[f.name]=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(f)});show(await index.text(),assets)}catch(e){error(e)}};
+if(new URLSearchParams(location.search).has('local')){status.textContent='원본 2d 폴더를 선택하세요.';fallback.hidden=false}else start();
+</script></body></html>
