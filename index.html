@@ -49,11 +49,16 @@ canvas,#lines{position:absolute;inset:0;display:block;width:100%;height:100%}#li
 #lines g.active path:nth-child(2){stroke:var(--lime);stroke-width:2.2}
 #lines g.active circle{fill:var(--lime);r:3.7px}
 #caption-area{position:relative;min-width:0;padding:3px 0 0;display:flex;flex-direction:column;gap:2px}
-figcaption#note{margin:0;text-align:left;color:#c3cac3;font:400 clamp(11px,1.05vw,13px)/1.55 var(--body);min-height:0;padding:0}
-footer#sources{position:static;margin:0;padding:0;border:0;color:#c3cac3;font:400 11px/1.5 var(--body)}
-#sources summary{cursor:pointer;display:inline-block;color:#c3cac3;text-decoration:underline;text-underline-offset:3px;min-height:24px;padding-top:4px;list-style:none}
-#sources summary::-webkit-details-marker{display:none}#sources details[open]{position:absolute;bottom:0;left:0;right:0;z-index:10;background:#333834;border:1px solid #616a62;max-height:55dvh;overflow:auto;padding:14px 18px;box-shadow:none}#sources details[open] summary{color:var(--lime);position:sticky;top:0;background:#333834;width:100%}#sources p{font:400 13px/1.7 var(--body);margin:12px 0;color:var(--paper)}#sources a{color:var(--lime)}
-aside{border:0;border-radius:clamp(55px,8.6vw,138px) 0 0 0;background:var(--paper);color:var(--ink);color-scheme:light;min-width:0;min-height:0;padding:clamp(36px,5.05vw,76px) clamp(24px,3.55vw,56px) clamp(25px,3.2vw,50px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-color:#b6b9b1 transparent;scrollbar-width:thin}
+#guide,figcaption#note:not([role="alert"]){position:absolute!important;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0;border:0}
+figcaption#note[role="alert"]{color:var(--paper);font-size:14px}
+footer#sources{position:static;margin:0;padding:12px clamp(18px,4vw,60px) 24px;background:var(--obs);color:var(--paper);border:0;overflow-wrap:anywhere}
+#sources details{max-width:960px;margin:auto}
+#sources summary{cursor:pointer;width:fit-content;max-width:100%;padding:10px 0;color:#d8ded9;font:500 15px/1.6 var(--body);list-style:revert}
+#sources details[open] summary,#sources a{color:var(--lime)}
+#sources p{font:400 15px/1.75 var(--body);margin:14px 0}
+#sources a{text-decoration:underline;text-underline-offset:3px}
+#sources a:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+aside{border:0;border-radius:clamp(55px,8.6vw,138px) 0 0 0;background:var(--paper);color:var(--ink);color-scheme:light;min-width:0;min-height:0;padding:clamp(36px,5.05vw,76px) clamp(24px,3.55vw,56px) clamp(25px,3.2vw,50px);overflow-y:auto;overscroll-behavior:auto;scrollbar-gutter:stable;scrollbar-color:#b6b9b1 transparent;scrollbar-width:thin}
 aside:focus-visible{outline:2px solid #737b6f;outline-offset:-4px}#chapter,#pager,#page,#help{display:none!important}article{display:block;min-width:0;margin:0}h2#name{font:700 clamp(34px,4.35vw,60px)/1.2 var(--heading);letter-spacing:-.052em;color:var(--ink);margin:0 0 clamp(17px,2.1vw,30px);overflow-wrap:anywhere;word-break:keep-all}p#text{font:400 clamp(18px,1.953125vw,30px)/1.68 var(--body);letter-spacing:-.022em;color:var(--ink);margin:0;overflow-wrap:break-word;white-space:pre-line}
 @media (max-width:1150px){#tools .controls button{min-width:39px;width:39px}#scale{width:42px;min-width:42px}.column{width:clamp(80px,9vw,104px)}}
 @media(max-height:650px) and (orientation:landscape){figure{padding-top:8px;padding-bottom:5px}.column{gap:1px}.column button{min-height:36px}.column strong{font-size:11px}aside{padding-top:32px}}
@@ -264,6 +269,7 @@ function rewrite(source, assets){
    window.showReadingMedia(list[i][0])
  }
  $('page').textContent=helper?`);
+ js=js.replace("$('note').textContent='그림을", "$('note').setAttribute('role','alert');$('note').textContent='그림을");
  script.textContent=js;
  const toggle=doc.getElementById('toggle'); [...toggle.childNodes].filter(n=>n.nodeType===3).forEach(n=>n.remove());
  const home=doc.getElementById('home');home.setAttribute('aria-label','원위치');home.title='원위치';home.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 2 7M4 4v6h6"/></svg>';
@@ -279,7 +285,7 @@ function rewrite(source, assets){
  const hero=hub.querySelector('img');hero.src=(assets||{})['body.webp']||ROOT+'body.webp';
  doc.querySelector('main').before(hub);
 
- const note=doc.getElementById('note'),footer=doc.getElementById('sources'),wrap=doc.createElement('div');wrap.id='caption-area';note.before(wrap);wrap.append(note,footer);
+ const note=doc.getElementById('note'),footer=doc.getElementById('sources'),wrap=doc.createElement('div');wrap.id='caption-area';note.before(wrap);wrap.append(note);doc.querySelector('main').after(footer);
  const bar=doc.createElement('div');bar.id='motion-bar';bar.innerHTML='<button id="read-more">설명 보기 ↓</button>';wrap.prepend(bar);
  const guide=doc.createElement('div');guide.id='guide';guide.textContent='전체 보기는 재생을 멈추고 그림을 원래 크기로 돌린다. ↗는 화면 밖의 기관이다.';note.before(guide);
  doc.querySelector('aside').insertAdjacentHTML('beforeend','<button id="return-picture">그림으로 ↑</button>');
