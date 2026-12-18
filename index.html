@@ -159,14 +159,10 @@ main:not([data-mode="detail"]) #tools .controls #home{color:var(--paper)}
 article #text p{font:400 clamp(18px,1.55vw,23px)/1.78 var(--body);letter-spacing:-.015em;overflow-wrap:anywhere;word-break:keep-all;margin:0 0 1.15em;color:var(--ink)}
 article #text .reading-media{display:flex;flex-direction:column;align-items:stretch;gap:10px;height:auto;width:100%;margin:0 0 1.5em;padding:0;position:static;color:var(--ink)}
 .reading-media img{display:block;width:100%;max-width:100%;height:auto;border-radius:10px}
-.reading-media figcaption,.reading-media span{font:400 clamp(15px,1.15vw,18px)/1.55 var(--body);color:#44534d;text-align:left;min-height:0;margin:0;padding:0}
-.reading-media span:empty{display:none}
-.reading-media button,.reading-media button[aria-pressed=true]{align-self:flex-start;color:var(--paper);background:var(--obs);border-radius:6px;padding:10px 15px;font:600 16px/1.4 var(--body)}
+.reading-media figcaption{font:400 clamp(15px,1.15vw,18px)/1.55 var(--body);color:#44534d;text-align:left;min-height:0;margin:0;padding:0}
 #watch-tip{flex:1 1 138px;color:#f1f5ea;font:500 13px/1.45 var(--body);word-break:keep-all}
 #watch-tip[hidden]{display:none}
-#food-tip{display:block;font:500 15px/1.55 var(--body);margin:8px 0;color:var(--ink)}
 @media(max-width:540px){#motion-bar{flex-wrap:wrap}#watch-tip{order:3;flex-basis:100%}#motion-play{padding:5px 7px;font-size:13px}}
-.reading-media button:focus-visible{outline:3px solid #087055;outline-offset:3px}
 article #text p:last-child{margin-bottom:0}
 article{max-width:42em;margin-inline:auto}
 @media(max-width:960px) and (orientation:portrait){
@@ -175,20 +171,14 @@ article{max-width:42em;margin-inline:auto}
 }
 `;
 function attachReadingMedia(base,items){
- const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- let stop=null
- function reset(){stop?.();stop=null}
- window.stopReadingMedia=reset
- document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()})
- reduced.addEventListener?.('change',()=>{if(reduced.matches)reset()})
  window.showReadingMedia=name=>{
    const item=items.find(entry=>entry.name===name)
    if(!item)return
    const text=document.getElementById('text')
    const panel=document.createElement('figure'),caption=document.createElement('figcaption')
    panel.className='reading-media'
-   const img=new Image(),poster=base+(item.poster||item.src)
-   img.src=poster;img.alt=item.posterAlt||item.alt;img.width=1440;img.height=650
+   const img=new Image()
+   img.src=base+item.src;img.alt=item.alt;img.width=1440;img.height=650
    caption.textContent=item.caption
    panel.append(img)
    if(name==='작은창자'){
@@ -197,30 +187,6 @@ function attachReadingMedia(base,items){
      compare.alt='같은 폭의 벽을 비교하면 평평한 벽에서는 선이 곧게 이어지고, 융털이 있는 벽에서는 선이 융털의 옆면과 끝을 따라 길게 이어진다.'
      panel.append(compare)
      caption.textContent='위 그림의 오른쪽은 왼쪽 네모 안을 확대한 모습이다. 아래 그림에서 청록색 선은 영양소가 흡수되는 면을 나타낸다. 같은 폭이라도 융털이 있으면 이 면이 더 넓다.'
-   }
-   if(item.poster){
-     const btn=document.createElement('button'),msg=document.createElement('span')
-     msg.setAttribute('role','status')
-     btn.type='button';btn.setAttribute('aria-pressed','false')
-     const label=()=>btn.textContent=reduced.matches?'식도의 꿈틀 운동 애니메이션 한 번 재생':'식도의 꿈틀 운동 애니메이션'
-     label()
-     let running=false,timer,animation
-     function restore(){
-       clearTimeout(timer)
-       if(animation){animation.onload=null;animation.onerror=null;animation.remove();animation.removeAttribute('src');animation=null}
-       img.hidden=false;running=false;label();btn.setAttribute('aria-pressed','false')
-     }
-     btn.onclick=()=>{
-       if(running){restore();return}
-       stop=restore;running=true;msg.textContent=''
-       btn.textContent='식도의 꿈틀 운동 애니메이션 정지';btn.setAttribute('aria-pressed','true')
-       animation=new Image();animation.width=900;animation.height=620;animation.alt=item.alt
-       animation.onerror=()=>{restore();msg.textContent='움직임을 불러오지 못했다. 위의 세 장면을 왼쪽부터 살펴본다.'}
-       animation.onload=()=>{if(reduced.matches)timer=setTimeout(restore,4800)}
-       animation.src=base+item.src
-       img.hidden=true;img.after(animation)
-     }
-     const tip=document.createElement('span');tip.id='food-tip';tip.textContent='식도 벽이 음식물 뒤에서 차례로 오그라들며 음식물을 위까지 보내는 모습을 볼 수 있다.';btn.setAttribute('aria-describedby',tip.id);panel.prepend(btn,tip);panel.append(msg)
    }
    panel.append(caption)
    if(item.placement==='afterSecond')text.children[1].after(panel)
@@ -270,7 +236,7 @@ function rewrite(source, assets){
  // V5: switch the layout when selection changes. The original ResizeObserver
  // reprojects the anatomy and leader lines during the width transition.
  change('function describe(){',`function describe(){
- window.stopReadingMedia?.();const root=document.querySelector('main'),detail=selected>=0,aside=root.querySelector('aside');
+ const root=document.querySelector('main'),detail=selected>=0,aside=root.querySelector('aside');
  root.dataset.mode=detail?'detail':'overview';aside.inert=!detail;aside.setAttribute('aria-hidden',String(!detail));
  `);
  change("left=sys===1?$('left').offsetWidth+7:4;right=w-$('right').offsetWidth-7;mid=(left+right)/2", "left=selected<0?Math.max($('left').offsetWidth,$('right').offsetWidth)+7:sys===1?$('left').offsetWidth+7:4;right=w-$('right').offsetWidth-7;mid=(left+right)/2");
@@ -288,7 +254,7 @@ function rewrite(source, assets){
  change("$('home').setAttribute('aria-pressed',i<0);","$('home').removeAttribute('aria-pressed');")
 
  const mediaScript=doc.createElement('script')
- mediaScript.textContent='('+attachReadingMedia.toString()+')('+JSON.stringify(ROOT+'media/')+','+JSON.stringify([{"name":"식도","src":"esophagus.gif","alt":"식도 벽이 음식물 바로 뒤에서 좁아진다. 좁아지는 곳이 아래로 옮겨 가면서 음식물은 식도를 따라 위에 도착한다.","placement":"afterParagraphs","poster":"esophagus-steps.png","posterAlt":"식도 안의 음식물 위치를 세 장면으로 비교한다. 양쪽 화살표는 음식물 뒤에서 근육이 오그라드는 곳을 가리킨다.","caption":"주황색 덩어리는 음식물이다. 마주 보는 화살표는 식도 벽의 근육이 오그라드는 곳을 나타낸다."},{"name":"위","src":"stomach.png","alt":"음식물이 적을 때는 위 안쪽에 깊은 주름이 있다. 음식물이 차면서 위 벽이 늘어나면 주름이 펴진다.","placement":"afterSecond","caption":"주름을 비교할 수 있도록 위 속의 음식물은 생략했다."},{"name":"작은창자","src":"villi.png","alt":"작은창자 안쪽 벽에 손가락처럼 솟은 융털이 많다. 융털의 끝과 옆면에서 영양소가 흡수된다.","placement":"afterSecond","caption":"왼쪽 네모 안에 있는 작은창자 벽을 오른쪽에 확대해 나타냈다."}])+')'
+ mediaScript.textContent='('+attachReadingMedia.toString()+')('+JSON.stringify(ROOT+'media/')+','+JSON.stringify([{"name":"위","src":"stomach.png","alt":"음식물이 적을 때는 위 안쪽에 깊은 주름이 있다. 음식물이 차면서 위 벽이 늘어나면 주름이 펴진다.","placement":"afterSecond","caption":"주름을 비교할 수 있도록 위 속의 음식물은 생략했다."},{"name":"작은창자","src":"villi.png","alt":"작은창자 안쪽 벽에 손가락처럼 솟은 융털이 많다. 융털의 끝과 옆면에서 영양소가 흡수된다.","placement":"afterSecond","caption":"왼쪽 네모 안에 있는 작은창자 벽을 오른쪽에 확대해 나타냈다."}])+')'
  script.before(mediaScript)
  const prose=doc.createElement('div');prose.id='text';doc.getElementById('text').replaceWith(prose);
  change("$('page').textContent=helper?",String.raw`if(i>=0){
@@ -323,7 +289,7 @@ function rewrite(source, assets){
  // Keep source links accessible without navigating the preview itself.
  footer.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
  // Derive active SVG state from the existing aria-pressed state as a version-tolerant fallback.
- const addon=doc.createElement('script');addon.textContent=`(function(){const lines=document.getElementById('lines'),stage=document.getElementById('stage');const sync=()=>{lines.querySelectorAll('[data-target]').forEach(g=>{const el=stage.querySelector('button[data-id="'+g.dataset.target+'"]');g.classList.toggle('active',el?.getAttribute('aria-pressed')==='true')})};new MutationObserver(sync).observe(lines,{childList:true});sync();if(document.fonts){document.fonts.ready.then(()=>{if(typeof measure==='function')measure()})}const hub=document.getElementById('hub'),main=document.querySelector('main'),back=document.getElementById('back-hub');function showHub(focus=true){window.stopReadingMedia?.();window.c3MotionStop?.();window.scrollTo(0,0);cancelAnimationFrame(anim);expand(false);main.hidden=true;hub.hidden=false;if(focus)hub.querySelector('h1').focus({preventScroll:true})}function enter(n){window.scrollTo(0,0);hub.hidden=true;main.hidden=false;system(n);requestAnimationFrame(()=>{measure();document.getElementById('toggle').focus({preventScroll:true})})}hub.querySelectorAll('[data-entry]').forEach(el=>el.addEventListener('click',()=>enter(Number(el.dataset.entry))));back.addEventListener('click',()=>showHub());const hero=hub.querySelector('img');hero.addEventListener('error',()=>{hero.hidden=true});const get=id=>document.getElementById(id);
+ const addon=doc.createElement('script');addon.textContent=`(function(){const lines=document.getElementById('lines'),stage=document.getElementById('stage');const sync=()=>{lines.querySelectorAll('[data-target]').forEach(g=>{const el=stage.querySelector('button[data-id="'+g.dataset.target+'"]');g.classList.toggle('active',el?.getAttribute('aria-pressed')==='true')})};new MutationObserver(sync).observe(lines,{childList:true});sync();if(document.fonts){document.fonts.ready.then(()=>{if(typeof measure==='function')measure()})}const hub=document.getElementById('hub'),main=document.querySelector('main'),back=document.getElementById('back-hub');function showHub(focus=true){window.c3MotionStop?.();window.scrollTo(0,0);cancelAnimationFrame(anim);expand(false);main.hidden=true;hub.hidden=false;if(focus)hub.querySelector('h1').focus({preventScroll:true})}function enter(n){window.scrollTo(0,0);hub.hidden=true;main.hidden=false;system(n);requestAnimationFrame(()=>{measure();document.getElementById('toggle').focus({preventScroll:true})})}hub.querySelectorAll('[data-entry]').forEach(el=>el.addEventListener('click',()=>enter(Number(el.dataset.entry))));back.addEventListener('click',()=>showHub());const hero=hub.querySelector('img');hero.addEventListener('error',()=>{hero.hidden=true});const get=id=>document.getElementById(id);
  function topView(){window.scrollTo(0,0);get('toggle').focus({preventScroll:true})}
  get('read-more').onclick=()=>{const a=main.querySelector('aside');a.focus({preventScroll:true});a.scrollIntoView({block:'start'})};
  get('return-picture').onclick=topView;
@@ -332,7 +298,6 @@ function rewrite(source, assets){
  if(e.key!=='Escape'||e.defaultPrevented||main.hidden)return;
  if(!get('systems').hidden)return;
  if(get('sources').querySelector('details').open){get('sources').querySelector('details').open=false;get('sources').querySelector('summary').focus();return}
- if(document.querySelector('.reading-media button[aria-pressed="true"]')){window.stopReadingMedia?.();document.querySelector('.reading-media button').focus();return}
  if(get('motion-play').getAttribute('aria-pressed')==='true'){window.c3MotionStop();get('motion-play').focus();return}
  if(selected>=0||zoom>1){home();topView()}
  });
