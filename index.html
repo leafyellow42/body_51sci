@@ -183,19 +183,18 @@ function attachReadingMedia(base,items){
    const panel=document.createElement('figure'),caption=document.createElement('figcaption')
    panel.className='reading-media'
    const img=new Image()
-   img.src=base+item.src;img.alt=item.alt;img.width=1440;img.height=650
+   img.src=base+item.src;img.alt=item.alt;img.width=item.width;img.height=item.height
    caption.textContent=item.caption
-   panel.append(img)
+   panel.append(img,caption)
+   text.children[1].after(panel)
    if(name==='작은창자'){
-     const compare=new Image()
-     compare.src=base+'villi-compare.png';compare.width=1440;compare.height=380
-     compare.alt='같은 폭의 벽을 비교하면 평평한 벽에서는 선이 곧게 이어지고, 융털이 있는 벽에서는 선이 융털의 옆면과 끝을 따라 길게 이어진다.'
-     panel.append(compare)
-     caption.textContent='위 그림의 오른쪽은 왼쪽 네모 안을 확대한 모습이다. 아래 그림에서 청록색 선은 영양소가 흡수되는 면을 나타낸다. 같은 폭이라도 융털이 있으면 이 면이 더 넓다.'
+     const comparison=document.createElement('figure'),compare=new Image(),label=document.createElement('figcaption')
+     comparison.className='reading-media'
+     compare.src=base+'ink-surface.webp';compare.width=1536;compare.height=1024
+     compare.alt='왼쪽은 평평한 벽이고 오른쪽은 융털이 솟은 작은창자 벽이다. 융털의 옆면까지 따라가면 표면이 더 길게 이어진다.'
+     label.textContent='같은 너비라도 오른쪽처럼 융털이 있으면 영양소를 흡수하는 면이 더 넓다.'
+     comparison.append(compare,label);panel.after(comparison)
    }
-   panel.append(caption)
-   if(item.placement==='afterSecond')text.children[1].after(panel)
-   else text.append(panel)
  }
 }
 function rewrite(source, assets){
@@ -259,7 +258,7 @@ function rewrite(source, assets){
  change("$('home').setAttribute('aria-pressed',i<0);","$('home').removeAttribute('aria-pressed');")
 
  const mediaScript=doc.createElement('script')
- mediaScript.textContent='('+attachReadingMedia.toString()+')('+JSON.stringify(ROOT+'media/')+','+JSON.stringify([{"name":"위","src":"stomach.png","alt":"음식물이 적을 때는 위 안쪽에 깊은 주름이 있다. 음식물이 차면서 위 벽이 늘어나면 주름이 펴진다.","placement":"afterSecond","caption":"주름을 비교할 수 있도록 위 속의 음식물은 생략했다."},{"name":"작은창자","src":"villi.png","alt":"작은창자 안쪽 벽에 손가락처럼 솟은 융털이 많다. 융털의 끝과 옆면에서 영양소가 흡수된다.","placement":"afterSecond","caption":"왼쪽 네모 안에 있는 작은창자 벽을 오른쪽에 확대해 나타냈다."}])+')'
+ mediaScript.textContent='('+attachReadingMedia.toString()+')('+JSON.stringify(ROOT+'media/')+','+JSON.stringify([{"name":"위","src":"ink-stomach.webp","width":1536,"height":1024,"alt":"음식물이 적을 때는 위 안쪽에 깊은 주름이 있다. 음식물이 차면서 위 벽이 늘어나면 주름이 펴진다.","placement":"afterSecond","caption":"왼쪽은 음식물이 적을 때의 위이다. 오른쪽처럼 음식물이 차서 위 벽이 늘어나면 안쪽 주름이 얕아진다."},{"name":"작은창자","src":"intestine-ink.webp","width":1774,"height":982,"alt":"작은창자를 자르면 가운데에 음식물이 지나는 곳이 보인다. 안쪽 벽을 확대하면 손가락처럼 솟은 융털이 많다.","placement":"afterSecond","caption":"왼쪽부터 작은창자 전체, 작은창자를 자른 모습, 안쪽 벽의 융털을 차례로 확대해 나타냈다."}])+')'
  script.before(mediaScript)
  const prose=doc.createElement('div');prose.id='text';doc.getElementById('text').replaceWith(prose);
  change("$('page').textContent=helper?",String.raw`if(i>=0){
